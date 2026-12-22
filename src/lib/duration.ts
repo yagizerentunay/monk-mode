@@ -15,19 +15,27 @@ const MAX_MIN = 240
 const STEP_MIN = 5
 
 /**
- * Rutinin genelde ne kadar sürdüğü (dk, 5'e yuvarlı): aynı rutinin son 5 seansının süre medyanı. Süre
- * `end - start`tir; geçmiş güne girilen (başlangıcı kayıt gününe uymayan), bitişi olmayan ve 10 dk–4 saat
- * dışındaki seanslar sayılmaz. En az MIN_DURATION_SESSIONS seans yoksa undefined: uydurma tahmin verilmez.
+ * Seansın süresi (dk): `end - start`. Bitişi olmayan, geçmiş güne girilen (başlangıcı kayıt gününe uymayan)
+ * ve 10 dk–4 saat dışındaki seanslarda undefined: gerçek süreyi göstermezler.
+ */
+export function sessionMinutes(w: Workout): number | undefined {
+  if (w.end === undefined || dayString(new Date(w.start)) !== w.d) return undefined
+  const min = (w.end - w.start) / 60000
+  return min >= MIN_MIN && min <= MAX_MIN ? min : undefined
+}
+
+/**
+ * Rutinin genelde ne kadar sürdüğü (dk, 5'e yuvarlı): aynı rutinin son 5 seansının süre medyanı (bkz.
+ * sessionMinutes). En az MIN_DURATION_SESSIONS seans yoksa undefined: uydurma tahmin verilmez.
  * `workouts` eski→yeni sıralıdır.
  */
 export function typicalDurationMin(workouts: Workout[], routineId: string): number | undefined {
   const mins: number[] = []
   for (let i = workouts.length - 1; i >= 0 && mins.length < RECENT_SESSIONS; i--) {
     const w = workouts[i]
-    if (w.routineId !== routineId || w.end === undefined) continue
-    if (dayString(new Date(w.start)) !== w.d) continue
-    const min = (w.end - w.start) / 60000
-    if (min >= MIN_MIN && min <= MAX_MIN) mins.push(min)
+    if (w.routineId !== routineId) continue
+    const min = sessionMinutes(w)
+    if (min !== undefined) mins.push(min)
   }
   if (mins.length < MIN_DURATION_SESSIONS) return undefined
   mins.sort((a, b) => a - b)
