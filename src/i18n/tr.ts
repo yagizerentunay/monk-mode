@@ -299,7 +299,7 @@ export const tr = {
   'workout.liveRecord': 'Yeni rekor: {name} · tahmini 1RM {value} {unit}',
   'workout.backHome': 'Ana sayfaya dön',
   'workout.finishConfirm': '{sets} tamamlanmadı. Yine de bitirilsin mi?',
-  'workout.back': 'Antrenmana dön',
+  'workout.back': 'Ana Sayfa',
   'workout.live': 'Aktif',
   'workout.menu': 'Menü',
   'workout.workSetsLabel': 'çalışma seti',

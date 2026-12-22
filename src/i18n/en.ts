@@ -306,7 +306,7 @@ export const en: Messages = {
   'workout.liveRecord': 'New record: {name} · estimated 1RM {value} {unit}',
   'workout.backHome': 'Back to Home',
   'workout.finishConfirm': '{sets} not completed. Finish anyway?',
-  'workout.back': 'Back',
+  'workout.back': 'Home',
   'workout.live': 'Live',
   'workout.menu': 'Menu',
   'workout.workSetsLabel': 'working sets',
