@@ -1,3 +1,4 @@
+import { currentExerciseId } from './renamedExercises.ts'
 import type { CustomExercise, ExCfg, ProgressionMode, Routine } from '../store/schema.ts'
 import { MAX_DROPS, MAX_WARMUPS } from './intensity.ts'
 import { clampDistanceSec, clampMeters, DEFAULT_DISTANCE_M, DEFAULT_DISTANCE_SEC } from './distance.ts'
@@ -13,14 +14,14 @@ const num = (v: unknown, fallback: number, min: number): number =>
 
 function sanitizeEx(raw: unknown): ExCfg | null {
   if (!isRecord(raw) || typeof raw.exId !== 'string' || raw.exId === '') return null
-  if (raw.distance === true) return sanitizeDistanceEx(raw, raw.exId)
+  if (raw.distance === true) return sanitizeDistanceEx(raw, currentExerciseId(raw.exId))
   const timed = raw.timed === true
   // Süreli egzersizde hedef saniyedir (1-3600, bkz. lib/timed.ts).
   const limit = (n: number): number => (timed ? Math.max(1, clampSec(n)) : n)
   const reps = limit(Math.round(num(raw.reps, timed ? DEFAULT_TIMED_SEC : 8, 1)))
   const bw = raw.bw === true
   const cfg: ExCfg = {
-    exId: raw.exId,
+    exId: currentExerciseId(raw.exId),
     sets: Math.round(num(raw.sets, 3, 1)),
     reps,
     // Vücut ağırlığı egzersizinde ağırlık ek yüktür: negatif (asist) geçerlidir.

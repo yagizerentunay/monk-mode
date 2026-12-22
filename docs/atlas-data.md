@@ -70,10 +70,11 @@ kilitte `commit` `null`, tablolar boştur; `src/lib/atlasLock.test.ts` bu durumd
 | Monk Mode alanı | Atlas kaynağı |
 |---|---|
 | `id` | `legacyIds[0]`, yoksa `atlas:<id>` |
-| `name` | `name.en` |
+| `name` | `name.en` (içe aktarma eşleştirmesi ve süreli/mesafe/tek taraflı kuralları buna bakar) |
+| `nameTr` | `name.tr`; boşsa ya da `name.en` ile aynıysa alan yok. Ekranda `exName` seçer |
 | `instructions` | `instructions.tr` doluysa o, yoksa `instructions.en` |
 | `instructionsEn` | Yalnız `instructions` Türkçeyken ve `instructions.en` doluyken: `instructions.en` (İngilizce arayüz bunu gösterir; yoksa `instructions`) |
-| `aliases` | `aliases` (yalnız içe aktarma eşleştirmesinde kullanılır) |
+| `aliases` | `aliases`; asıl adla aynı olanlar atlanır (içe aktarma eşleştirmesi ve kütüphane araması kullanır) |
 | `level` | `difficulty`; `advanced` -> `expert` |
 | `category` | `category`; `mobility` -> `stretching` |
 | `equipment` | Kodlar Monk değerine çevrilir, bench/mat/pull-up-bar atlanır, ilk kod seçilir; yoksa ya da `[]` ise `null` |
@@ -92,6 +93,11 @@ sırası korunur. Kütüphane ada göre sıralanır.
 `custom-` ile başlayan `legacyIds`, bilinmeyen kas/ekipman/seviye kodu, yönergesi olmayan kayıt, dosya yolu
 olmayan ya da indirilemeyen medya, aynı ada giden farklı iki görsel. Kayıtlar `libraryProblems`
 (`src/lib/exerciseData.ts`) ile de doğrulanır (ad tekrarı dahil).
+
+Önceki `exercises.json` ya da eski tabloda bulunan bir kimlik yeni çıktıda hiçbir yerde çözülmüyorsa üretim yine
+durur (`lostIds`): o kimlikle kayıtlı geçmiş adsız kalırdı. Atlas kaydın kimliğini bilerek değiştirdiyse eski → yeni
+eşlemesi `src/lib/renamedExercises.ts`'e eklenir; kayıtlı veri, yedekler ve paylaşılan rutinler açılırken yeni
+kimliğe taşınır.
 
 ## Önbellek
 

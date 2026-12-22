@@ -6,7 +6,7 @@
  * Kurallar:
  * - Çalışma zamanı kimliği: `legacyIds[0]` varsa o, yoksa `atlas:<id>`. İlk kimlikten sonraki
  *   `legacyIds` eski kimlik tablosuna (ad, kas, ekipman) girer; geçmiş kayıtlar onları çözer.
- * - Ad `name.en`; yönergeler `instructions.tr` doluysa o, yoksa `instructions.en`. Türkçe seçildiyse ve
+ * - Ad `name.en`, Türkçesi (varsa ve farklıysa) `nameTr`; asıl adla aynı olan diğer ad atlanır. Yönergeler `instructions.tr` doluysa o, yoksa `instructions.en`. Türkçe seçildiyse ve
  *   İngilizce de varsa İngilizce arayüz için ayrıca `instructionsEn` yazılır.
  * - Seviye `difficulty`den (`advanced` -> `expert`), kategori Atlas kategorisinden (`mobility` -> `stretching`).
  * - Ekipman: Atlas kodu -> Monk değeri; bench/mat/pull-up-bar tesis kodudur, listedeki ilk tesis dışı
@@ -218,7 +218,11 @@ export function atlasToCatalog(
     const secondaryMuscles = mapMuscles(at, 'secondaryMuscles', r.secondaryMuscles)
     const { lines: instructions, en: instructionsEn } = mapInstructions(at, r.instructions)
 
-    const aliases = r.aliases === undefined ? [] : stringList(at, 'aliases', r.aliases)
+    const name = r.name.en
+    // Atlas bazen asıl adı `aliases` içinde de tutar; arama ve eşleştirme için gereksiz tekrar.
+    const aliases = (r.aliases === undefined ? [] : stringList(at, 'aliases', r.aliases)).filter((a) => a !== name)
+    const tr = typeof r.name.tr === 'string' ? r.name.tr.trim() : ''
+    const nameTr = tr !== '' && tr !== name ? { nameTr: tr } : {}
 
     let illustration: string | undefined
     const from = pickIllustration(at, r.media)
@@ -235,10 +239,11 @@ export function atlasToCatalog(
       illustration = to
     }
 
-    // Anahtar sırası: id, name, aliases, level, equipment, category, kaslar, illustration, instructions, instructionsEn.
+    // Anahtar sırası: id, name, nameTr, aliases, level, equipment, category, kaslar, illustration, instructions, instructionsEn.
     const rec: LibraryRecord = {
       id,
-      name: r.name.en,
+      name,
+      ...nameTr,
       ...(aliases.length > 0 ? { aliases: [...aliases] } : {}),
       level,
       equipment,
@@ -252,7 +257,7 @@ export function atlasToCatalog(
     library.push(rec)
 
     for (const lid of legacyIds.slice(1)) {
-      extras.push({ id: lid, name: r.name.en, equipment, primaryMuscles: [...primaryMuscles], secondaryMuscles: [...secondaryMuscles] })
+      extras.push({ id: lid, name, ...nameTr, equipment, primaryMuscles: [...primaryMuscles], secondaryMuscles: [...secondaryMuscles] })
     }
   }
 

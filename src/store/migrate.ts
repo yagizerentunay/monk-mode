@@ -1,6 +1,7 @@
 import { normalizeMuscleFix } from '../lib/muscleFix.ts'
 import { cleanTarget, MUSCLES, type MuscleTargets } from '../lib/muscles.ts'
 import { DEFAULT_KITS, type PlateKit } from '../lib/plates.ts'
+import { currentExerciseId } from '../lib/renamedExercises.ts'
 import type { Unit } from '../lib/units.ts'
 import { emptyReport, isRecord, sanitizeRecords, type SanitizeReport } from './sanitize.ts'
 import { defaultState, SCHEMA_VERSION, type State } from './schema.ts'
@@ -43,7 +44,9 @@ function migrateMuscleFix(raw: unknown, rep: SanitizeReport): State['muscleFix']
     Object.entries(raw).flatMap(([id, v]) => {
       const fix = isRecord(v) ? normalizeMuscleFix(v) : undefined
       if (!fix) rep.dropped.muscleFix++
-      return fix ? [[id, fix] as const] : []
+      // Kimliği değişmiş egzersizin düzeltmesi yeni kimliğe taşınır; yeni kimlikte zaten varsa o kalır.
+      const key = currentExerciseId(id)
+      return fix && (key === id || !Object.hasOwn(raw, key)) ? [[key, fix] as const] : []
     }),
   )
 }

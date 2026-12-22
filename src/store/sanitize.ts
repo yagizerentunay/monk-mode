@@ -1,3 +1,4 @@
+import { currentExerciseId } from '../lib/renamedExercises.ts'
 import { t } from '../i18n/index.ts'
 import type {
   BodyweightEntry,
@@ -185,8 +186,14 @@ function sanitizeSet(raw: unknown, rep: SanitizeReport): SetEntry | null {
   return out as unknown as SetEntry
 }
 
+/** Egzersiz kimliği; kütüphanede kimliği değişmişse bugünkü kimlik (bkz. lib/renamedExercises.ts). */
+const exerciseId: Check = (v) => {
+  const ok = id(v)
+  return typeof ok === 'string' ? currentExerciseId(ok) : ok
+}
+
 const ENTRY_CHECKS: Record<string, Check> = {
-  exId: id,
+  exId: exerciseId,
   unilateral: bool,
   linked: bool,
   bw: bool,
@@ -316,7 +323,7 @@ function sanitizeWorkout(raw: unknown, rep: SanitizeReport): Workout | null {
 const PROG: ReadonlySet<unknown> = new Set<ProgressionMode>(['off', 'linear', 'double'])
 
 const EXCFG_CHECKS: Record<string, Check> = {
-  exId: id,
+  exId: exerciseId,
   sets: intIn(1, MAX_SETS),
   reps: nonNeg,
   weight: finite,
@@ -448,7 +455,7 @@ function sanitizeGoal(raw: unknown): StrengthGoal | null {
   if (!isRecord(raw)) return null
   const { out } = pick(raw, {
     id,
-    exId: id,
+    exId: exerciseId,
     target: (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= MAX_GOAL_KG ? v : BAD),
     by: day,
     created: day,

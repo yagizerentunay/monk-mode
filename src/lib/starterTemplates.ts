@@ -10,9 +10,8 @@ import { newId } from './workout.ts'
  * bildirisinin taranmasından çıkarılan bir sentezdir (vault: monk-mode başlangıç şablonları araştırması);
  * set, tekrar ve dinlenme değerleri tek bir kaynağın reçetesi değildir. Hepsi çift ilerleme kullanır.
  *
- * Egzersizler kataloğun kimlikleriyle verilir. Katalogda henüz olmayan Neutral-Grip
- * Pulldown için geçici ikame konur ve
- * `subFor` ile işaretlenir; hareket Atlas'a eklenince şablondaki kimlik değiştirilir. Kullanıcının
+ * Egzersizler kataloğun kimlikleriyle verilir. Katalogda olmayan bir hareket için geçici ikame konur ve
+ * `subFor` ile işaretlenir (bugün yok); hareket Atlas'a eklenince şablondaki kimlik değiştirilir. Kullanıcının
  * zaten eklediği rutinler şablondan etkilenmez.
  *
  * Açıklamalar ve Türkçe gün adları (Üst Vücut A…) okunduğu anda arayüz dilinde çözülür (getter); rutin
@@ -80,7 +79,7 @@ const DB_CURL = 'Dumbbell_Bicep_Curl'
 const LEG_EXT = 'Leg_Extensions'
 const STANDING_CALF = 'Standing_Calf_Raises'
 const SUPPORTED_ROW = 'monk-middle-back-chest-supported-row'
-const CLOSE_PULLDOWN = 'Close-Grip_Front_Lat_Pulldown'
+const NEUTRAL_PULLDOWN = 'atlas:neutral-grip-lat-pulldown'
 const PEC_DECK = 'atlas:pec-deck-fly'
 const CABLE_LATERAL = 'monk-shoulders-cable-lateral-raise'
 const OVERHEAD_TRICEPS = 'monk-triceps-overhead-cable-extension'
@@ -174,7 +173,7 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
         ex: [
           ex(INCLINE_PRESS, 3, 8, 12, 2.5, 90),
           ex(SUPPORTED_ROW, 3, 8, 12, 2, 90),
-          ex(CLOSE_PULLDOWN, 2, 8, 12, 2.5, 90, 'Neutral-Grip Lat Pulldown'),
+          ex(NEUTRAL_PULLDOWN, 2, 8, 12, 2.5, 90),
           ex(PEC_DECK, 2, 12, 15, 2.5, 60),
           ex(CABLE_LATERAL, 2, 12, 15, 1, 60),
           ex(OVERHEAD_TRICEPS, 2, 10, 15, 2.5, 60),

@@ -165,7 +165,7 @@ export function isTimedName(name: string): boolean {
 const DISTANCE_NAME =
   /\b(running|run|jogging|jog|treadmill|walking|walk|hiking|hike|cycling|bicycling|bike|biking|spinning|rowing|rower|ergometer|elliptical|swimming|swim)\b/i
 const NOT_DISTANCE_NAME =
-  /lunge|crunch|walkout|monster|band|farmer|yoke|sled|carry|squat|stretch|air bike|bear|plank|\b(upright|cable|barbell|dumbbell|kettlebell|bent|seated|inverted|t-bar|pendlay|renegade|landmine)\b/i
+  /lunge|crunch|walkout|monster|band|farmer|yoke|sled|carry|squat|stretch|air bike|bear|plank|upright row|\b(cable|barbell|dumbbell|kettlebell|bent|seated|inverted|t-bar|pendlay|renegade|landmine)\b/i
 
 /** Adından mesafe egzersizi olduğu anlaşılan kardiyo için varsayılan öneri (kullanıcı "Mesafe" ile değiştirebilir). */
 export function isDistanceName(name: string): boolean {

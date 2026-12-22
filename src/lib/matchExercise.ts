@@ -30,6 +30,7 @@ const MIN_MARGIN = 0.1
  * ÖNCE çalışır; böylece "Pull-Up", "pull up", "Pullups" aynı jetona iner.
  */
 const PHRASES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bv squat\b/g, 'vsquat'],
   [/\bpull ?ups?\b/g, 'pullup'],
   [/\bchin ?ups?\b/g, 'chinup'],
   [/\bpush ?ups?\b/g, 'pushup'],
@@ -127,7 +128,7 @@ const HARD = new Set([
   'smith', 'assisted', 'weighted', 'incline', 'decline', 'reverse', 'sumo', 'stiff', 'front',
   'seated', 'standing', 'lying', 'hammer', 'preacher', 'concentration', 'alternate', 'onearm',
   'oneleg', 'jump', 'goblet', 'hack', 'bulgarian', 'split', 'deficit', 'romanian', 'behind',
-  'pistol', 'sissy', 'zercher', 'overhead', 'rear', 'upright', 'hang',
+  'kneeling', 'pistol', 'sissy', 'zercher', 'overhead', 'rear', 'upright', 'hang',
 ])
 
 /** Skora az katkı veren (kütüphanede varsayılan olan) sözcükler; varsayılan ağırlık 1. */

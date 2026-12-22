@@ -9,7 +9,7 @@ const IMAGES = `monk-img-${VERSION}` // gezilen egzersiz referans görselleri
 // Ad ve anahtar src/lib/sharedFile.ts ile aynı olmalı.
 const SHARE = 'monk-share'
 const KEEP = [SHELL, DATA, IMAGES, SHARE]
-const MAX_IMAGES = 400
+const MAX_IMAGES = 600
 const NAV_TIMEOUT_MS = 3000
 // Sunucular `Vary: Origin` döndürebilir; modül betiği istekleri Origin başlığıyla geldiği için
 // varsayılan eşleşme önbellekteki dosyayı reddeder. Adres aynıysa içerik aynıdır.

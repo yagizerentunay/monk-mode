@@ -64,10 +64,8 @@ describe('şablon içeriği', () => {
     expect(template('ppl').days.map((d) => d.name)).toEqual(['Push', 'Pull', 'Legs'])
   })
 
-  it('yalnız katalogda eksik hareketler geçici ikame olarak bildirilir', () => {
-    const subs = substitutesOf(template('upper-lower'))
-    expect(subs.map((s) => s.for).sort()).toEqual(['Neutral-Grip Lat Pulldown'])
-    expect(substitutesOf(template('full-body'))).toEqual([])
+  it('katalogda eksik hareket kalmadığı için geçici ikame yok', () => {
+    for (const tpl of STARTER_TEMPLATES) expect(substitutesOf(tpl), tpl.id).toEqual([])
   })
 })
 
