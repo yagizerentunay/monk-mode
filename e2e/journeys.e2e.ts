@@ -55,7 +55,7 @@ test('sıfırdan ilk antrenman: rutin kur, güne ata, başla, bitir, geçmişte 
   const errors = trackErrors(page)
   page.on('dialog', (d) => void d.accept())
   await page.goto('./')
-  await expect(page.getByText('İlk rutinini kur, günlere ata.')).toBeVisible()
+  await expect(page.getByText('İlk rutinini kur ya da hazır bir program seç.')).toBeVisible()
 
   // Rutin kur.
   await page.goto('./#/plan')

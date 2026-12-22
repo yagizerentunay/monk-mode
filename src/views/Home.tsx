@@ -16,6 +16,7 @@ import { formatAxisDay } from '../lib/calendar.ts'
 import { DAY_NAMES, DAY_SHORT } from '../lib/dates.ts'
 import { typicalDurationMin } from '../lib/duration.ts'
 import { suggestNextRoutine } from '../lib/nextWorkout.ts'
+import { planFor, rotationRoutines } from '../lib/program.ts'
 import { weekStartOf, weekStreak } from '../lib/streak.ts'
 import { formatWeight, kgToUnit, unitToKg } from '../lib/units.ts'
 import { dayString } from '../lib/workout.ts'
@@ -24,8 +25,8 @@ import { useStore } from '../store/useStore.ts'
 export function Home() {
   const navigate = useNavigate()
   // Yalnız kullanılan alanlar: başka bir alan (ör. özel egzersiz, kas düzeltmesi) değişince Home yeniden çizilmez.
-  const { routines, week, workouts, active, bodyweight } = useStore(
-    useShallow((s) => ({ routines: s.routines, week: s.week, workouts: s.workouts, active: s.active, bodyweight: s.bodyweight })),
+  const { routines, week, rotation, workouts, active, bodyweight } = useStore(
+    useShallow((s) => ({ routines: s.routines, week: s.week, rotation: s.rotation, workouts: s.workouts, active: s.active, bodyweight: s.bodyweight })),
   )
   const { unit, weekStart } = useStore((s) => s.settings)
   const startWorkout = useStore((s) => s.startWorkout)
@@ -46,12 +47,16 @@ export function Home() {
   // Tüm geçmişi tarayan hesaplar yalnız veri değişince; kilo yazarken ya da takvim açılırken tekrarlanmaz.
   const trainedDays = useMemo(() => new Set(workouts.map((w) => w.d)), [workouts])
 
-  const todayRoutine = routines.find((r) => r.id === week[today.getDay()])
+  const todayRoutineId = useMemo(
+    () => planFor({ routines, week, rotation, workouts }, todayKey, todayKey)?.routine?.id,
+    [routines, week, rotation, workouts, todayKey],
+  )
+  const todayRoutine = routines.find((r) => r.id === todayRoutineId)
   const doneToday = trainedDays.has(todayKey)
   // Sıradaki öneri yalnız dinlenme gününde ya da bugünün planı bittiğinde; bugünün rutiniyle aynıysa gereksiz.
-  const suggestion = useMemo(() => suggestNextRoutine(routines, workouts), [routines, workouts])
+  const suggestion = useMemo(() => suggestNextRoutine(rotationRoutines(routines, rotation), workouts), [routines, rotation, workouts])
   const next = suggestion && (!todayRoutine || (doneToday && suggestion.routine.id !== todayRoutine.id)) ? suggestion : undefined
-  const durationMin = useMemo(() => (todayRoutine ? typicalDurationMin(workouts, todayRoutine.id) : undefined), [workouts, todayRoutine])
+  const durationMin = useMemo(() => (todayRoutineId ? typicalDurationMin(workouts, todayRoutineId) : undefined), [workouts, todayRoutineId])
   const nextDurationMin = useMemo(() => (next ? typicalDurationMin(workouts, next.routine.id) : undefined), [workouts, next])
   const nextBlock = next && (
     <div className="hero-next stack">
@@ -116,7 +121,7 @@ export function Home() {
 
       <div className="weekstrip">
         {days.map((d) => {
-          const planned = !!week[d.dow]
+          const planned = !!planFor({ routines, week, rotation, workouts }, d.key, todayKey)
           const trained = trainedDays.has(d.key)
           return (
             <button

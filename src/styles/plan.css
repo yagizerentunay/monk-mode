@@ -89,3 +89,10 @@
 /* antrenman bloğu (components/BlockCard.tsx) */
 .blockhistory ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .blockhistory .ok { color: var(--ok); }
+
+/* Program kurma: yedi gün tek satırda, dokunma hedefi dar ekranda da yeterli. */
+.program-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.program-days .chip { padding-inline: 0; text-align: center; justify-content: center; }
+.program-row { gap: 6px; }
+.program-row .grow { min-width: 0; overflow-wrap: anywhere; }
+.session-changes { margin: 0; padding-left: 18px; display: grid; gap: 4px; }

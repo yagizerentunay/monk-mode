@@ -35,6 +35,7 @@ test('içerik eklemeden önce görülür; Atlas hareketleri doğrudan kullanıl�
 test('Full Body eklenir: iki rutin, doğru ayarlar; geri al kaldırır; ikinci ekleme (2) adı alır', async ({ page }) => {
   await openTemplates(page)
   await page.getByRole('dialog').locator('[data-template="full-body"]').getByRole('button', { name: '2 rutini ekle' }).click()
+  await page.getByRole('button', { name: 'Şimdi değil' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByText('Full Body eklendi: Full Body A, Full Body B')).toBeVisible()
   await expect(page.locator('.routinecard', { hasText: 'Full Body A' })).toContainText('6 egzersiz')
@@ -53,14 +54,17 @@ test('Full Body eklenir: iki rutin, doğru ayarlar; geri al kaldırır; ikinci e
 
   await page.getByRole('button', { name: 'Başlangıç şablonları' }).click()
   await page.getByRole('dialog').locator('[data-template="full-body"]').getByRole('button', { name: '2 rutini ekle' }).click()
+  await page.getByRole('button', { name: 'Şimdi değil' }).click()
   await page.getByRole('button', { name: 'Başlangıç şablonları' }).click()
   await page.getByRole('dialog').locator('[data-template="full-body"]').getByRole('button', { name: '2 rutini ekle' }).click()
+  await page.getByRole('button', { name: 'Şimdi değil' }).click()
   expect((await readState(page)).routines.map((r) => r.name)).toEqual(['Full Body A', 'Full Body B', 'Full Body A (2)', 'Full Body B (2)'])
 })
 
 test('eklenen şablon rutini antrenmanda çalışır: ilk set tamamlanır, süreli plank gelir', async ({ page }) => {
   await openTemplates(page)
   await page.getByRole('dialog').locator('[data-template="full-body"]').getByRole('button', { name: '2 rutini ekle' }).click()
+  await page.getByRole('button', { name: 'Şimdi değil' }).click()
   await page.goto('./#/workout')
   await page.getByRole('button', { name: /Full Body A/ }).click()
   await expect(page.getByText('Halterle Sırt Squatı').first()).toBeVisible()
