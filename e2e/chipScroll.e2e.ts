@@ -48,7 +48,8 @@ test('kütüphane: klavye odağı gizli çipi görünür alana getirir', async (
   await page.goto('./#/library')
   const row = page.locator('.exbrowser .chips').first()
   const last = row.locator('.chip').last()
-  await expect(last).toBeVisible()
+  // Hareket listesi gelmeden satırda yalnız "Tümü" vardır; o an odaklanılırsa kaydırılacak bir şey olmaz.
+  await expect(row.locator('.chip').nth(5)).toBeVisible()
   await last.focus()
   await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
   await expect(last).toBeInViewport({ ratio: 0.99 })
