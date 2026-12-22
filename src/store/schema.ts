@@ -233,7 +233,10 @@ export interface State {
   version: number
   settings: Settings
   routines: Routine[]
-  /** Haftanın günü (0-6) → rutin kimliği. */
+  /**
+   * Haftanın günü (0-6) → rutin kimliği. `NEXT_IN_ROTATION` (bkz. lib/program.ts) olan günde belli bir rutin
+   * değil, sıradaki rutin yapılır.
+   */
   week: Record<number, string>
   workouts: Workout[]
   active: Workout | null
@@ -249,6 +252,8 @@ export interface State {
   block: TrainingBlock | null
   /** Biten ve iptal edilen bloklar, bitişe göre eski→yeni (en çok MAX_PAST_BLOCKS, bkz. lib/block.ts). */
   pastBlocks: PastBlock[]
+  /** Sırayla yapılan rutinlerin kimlikleri (program). Boşsa bütün rutinler listedeki sırasıyla döner. */
+  rotation: string[]
 }
 
 export function defaultState(): State {
@@ -266,5 +271,6 @@ export function defaultState(): State {
     goals: [],
     block: null,
     pastBlocks: [],
+    rotation: [],
   }
 }

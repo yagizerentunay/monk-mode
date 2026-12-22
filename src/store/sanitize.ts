@@ -558,5 +558,7 @@ export function sanitizeRecords(raw: Record<string, unknown>, rep: SanitizeRepor
   rep.dropped.block += Math.max(0, allPast.length - MAX_PAST_BLOCKS)
   const pastBlocks = allPast.slice(-MAX_PAST_BLOCKS)
 
-  return { routines, week, workouts, active, bodyweight, measurements, customEx, goals, block, pastBlocks }
+  const rotation = [...new Set(list(raw, 'rotation', 'week', rep, (v) => (id(v) !== BAD ? (v as string) : null)))]
+
+  return { routines, week, workouts, active, bodyweight, measurements, customEx, goals, block, pastBlocks, rotation }
 }

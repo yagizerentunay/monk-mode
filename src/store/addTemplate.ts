@@ -6,7 +6,7 @@ import { useStore } from './useStore.ts'
 
 /**
  * Şablonun rutinlerini mevcut rutinlerin sonuna ekler ve "Geri al" bildirimi gösterir. Mevcut rutinlere,
- * hafta planına ve antrenmanlara dokunmaz (eklemek yıkıcı değildir, bu yüzden ayrıca kopya alınmaz); geri al
+ * hafta planına ve antrenmanlara dokunmaz (günler ardından program sayfasında seçilir) (eklemek yıkıcı değildir, bu yüzden ayrıca kopya alınmaz); geri al
  * yalnız eklenen rutinleri siler. Hiç egzersiz üretilemediyse (katalog yüklenmedi) hiçbir şey eklemez.
  */
 export function addTemplateRoutines(template: StarterTemplate, byId: ReadonlyMap<string, Exercise>): BuiltTemplate | null {

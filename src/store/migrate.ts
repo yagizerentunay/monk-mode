@@ -93,7 +93,7 @@ export function migrateWithReport(raw: unknown): MigrateResult {
   const settings = isRecord(raw.settings) ? raw.settings : {}
   // Hedefler ve blok alanları State'teki sırasıyla (kas düzeltmesinden sonra) yazılır: geçerli veri bayt
   // bayt aynı kalsın (defaultState ile aynı anahtar sırası).
-  const { goals, block, pastBlocks, ...records } = sanitizeRecords(raw, report)
+  const { goals, block, pastBlocks, rotation, ...records } = sanitizeRecords(raw, report)
 
   const state: State = {
     version: SCHEMA_VERSION,
@@ -142,6 +142,7 @@ export function migrateWithReport(raw: unknown): MigrateResult {
     goals,
     block,
     pastBlocks,
+    rotation,
   }
   return { state, report }
 }

@@ -234,5 +234,6 @@ export function demoState(today = DEMO_TODAY): Record<string, unknown> {
     // 5 haftalık blok, 3. haftada; son hafta deload.
     block: { id: 'demo-block', start: isoDay(thisMonday - 14), weeks: 5, deload: 5 },
     pastBlocks: [],
+    rotation: [],
   }
 }
