@@ -64,7 +64,7 @@ test('sıfırdan ilk antrenman: rutin kur, güne ata, başla, bitir, geçmişte 
   await page.getByLabel('Rutin adı').fill('Üst Vücut')
   await page.getByRole('button', { name: '+ Egzersiz ekle' }).click()
   await page.getByPlaceholder('Egzersiz ara…').fill('bench press')
-  await page.locator('.exrow', { has: page.locator('.exname', { hasText: /^Barbell Bench Press$/ }) }).click()
+  await page.locator('.exrow', { has: page.locator('.exname', { hasText: /^Halterle Bench Press$/ }) }).click()
   await page.getByRole('textbox', { name: 'Set', exact: true }).fill('2')
   await page.getByRole('textbox', { name: 'Tekrar', exact: true }).fill('5')
   await page.getByRole('textbox', { name: /^Ağırlık/ }).fill('60')
@@ -87,7 +87,7 @@ test('sıfırdan ilk antrenman: rutin kur, güne ata, başla, bitir, geçmişte 
   await page.getByRole('button', { name: 'Seti tamamla' }).first().click()
   await page.getByRole('button', { name: 'Bitir ✓' }).click()
   await expect(page.getByText('Antrenman bitti')).toBeVisible()
-  await expect(page.locator('.wk-pr-item')).toHaveText('Barbell Bench Press') // ilk seans her zaman rekor
+  await expect(page.locator('.wk-pr-item')).toHaveText('Halterle Bench Press') // ilk seans her zaman rekor
 
   // Ana sayfa: bugün tamamlandı, sayaçlar.
   await page.getByRole('button', { name: 'Ana sayfaya dön' }).click()

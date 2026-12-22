@@ -1,7 +1,7 @@
 import { t } from '../i18n/index.ts'
 import { fingerprint } from '../lib/backupReminder.ts'
 import { measurementsToCsv, workoutsToCsv } from '../lib/exportCsv.ts'
-import { loadExercises } from '../lib/exercises.ts'
+import { exName, loadExercises } from '../lib/exercises.ts'
 import { dayString } from '../lib/workout.ts'
 import { exportBackup } from './backup.ts'
 import { snapshot, useStore } from './useStore.ts'
@@ -89,7 +89,7 @@ export async function exportCsv(now: Date = new Date()): Promise<SaveResult> {
   const { workouts, customEx, settings } = useStore.getState()
   const byId = new Map<string, string>()
   try {
-    for (const e of await loadExercises()) byId.set(e.id, e.name)
+    for (const e of await loadExercises()) byId.set(e.id, exName(e))
   } catch {
     // Kütüphane yok: kimliğe düşülür.
   }

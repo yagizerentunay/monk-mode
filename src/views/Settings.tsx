@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { t, type LanguageSetting, type MessageKey } from '../i18n/index.ts'
+import { getLang, t, type LanguageSetting, type MessageKey } from '../i18n/index.ts'
 import { ChipRow } from '../components/ChipRow.tsx'
 import { CsvExportCard } from '../components/CsvExportCard.tsx'
 import { DiagnosticsCard } from '../components/DiagnosticsCard.tsx'
@@ -43,6 +43,12 @@ const LANGUAGE_CHOICES: [LanguageSetting, MessageKey][] = [
   ['en', 'settings.language.en'],
 ]
 
+/** Hareket adları: varsayılan (undefined) arayüz dili, 'en' her zaman İngilizce. */
+const EXERCISE_NAME_CHOICES: ['en' | undefined, MessageKey][] = [
+  [undefined, 'settings.exerciseNames.tr'],
+  ['en', 'settings.exerciseNames.en'],
+]
+
 export function Settings() {
   const unit = useStore((s) => s.settings.unit)
   const restSec = useStore((s) => s.settings.restSec)
@@ -53,6 +59,7 @@ export function Settings() {
   const bodyweightGoal = useStore((s) => s.settings.bodyweightGoal)
   const theme = useStore((s) => s.settings.theme)
   const language = useStore((s) => s.settings.language)
+  const exerciseNames = useStore((s) => s.settings.exerciseNames)
   const setSettings = useStore((s) => s.setSettings)
   const replaceAll = useStore((s) => s.replaceAll)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -199,6 +206,24 @@ export function Settings() {
             ))}
           </ChipRow>
         </div>
+        {/* İngilizce arayüzde adlar zaten İngilizcedir; seçenek yalnız Türkçe arayüzde anlamlı. */}
+        {getLang() === 'tr' && (
+          <div className="row between">
+            <span>{t('settings.exerciseNames')}</span>
+            <ChipRow role="group" aria-label={t('settings.exerciseNames')}>
+              {EXERCISE_NAME_CHOICES.map(([value, label]) => (
+                <button
+                  key={label}
+                  className={`chip${exerciseNames === value ? ' on' : ''}`}
+                  aria-pressed={exerciseNames === value}
+                  onClick={() => setSettings({ exerciseNames: value })}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </ChipRow>
+          </div>
+        )}
       </div>
 
       <div className="card stack">

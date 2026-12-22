@@ -1,4 +1,4 @@
-import { t, type Lang } from '../i18n/index.ts'
+import { exerciseNameLang, t, type Lang } from '../i18n/index.ts'
 import type { CustomExercise } from '../store/schema.ts'
 import type { LegacyRecord, LibraryRecord } from './exerciseData.ts'
 import { equipmentLabel, muscleLabel } from './labels.ts'
@@ -7,8 +7,11 @@ import { applyMuscleFix, type MuscleFix } from './muscleFix.ts'
 /** Uygulamanın gösterdiği egzersiz: kütüphane kaydı, özel egzersiz ya da eski kimlik. */
 export interface Exercise {
   id: string
+  /** Kütüphanede İngilizce, özel egzersizde kullanıcının yazdığı ad. Kurallar buna bakar; ekranda exName kullan. */
   name: string
-  /** Eşleştirme için diğer adlar (bkz. exerciseData.ts). */
+  /** Kütüphanenin Türkçe adı (varsa). */
+  nameTr?: string
+  /** Arama ve eşleştirme için diğer adlar (bkz. exerciseData.ts). */
   aliases?: string[]
   level: string
   equipment: string | null
@@ -138,12 +141,36 @@ export function buildCatalog(
   return { list, legacy, byId: new Map([...legacy, ...list].map((e) => [e.id, e])) }
 }
 
+/** Egzersizin ekranda gösterilen adı: Türkçe arayüzde (ayar İngilizceyi istemiyorsa) Türkçe ad, yoksa `name`. */
+export function exName(ex: Pick<Exercise, 'name' | 'nameTr'>): string {
+  return (exerciseNameLang() === 'tr' ? ex.nameTr : undefined) ?? ex.name
+}
+
+/** Kimliğin gösterilen adı; katalogda yoksa kimliğin kendisi. */
+export function exNameOf(byId: ReadonlyMap<string, Pick<Exercise, 'name' | 'nameTr'>>, id: string): string {
+  const ex = byId.get(id)
+  return ex ? exName(ex) : id
+}
+
+/** Gösterilmeyen dildeki ad (kütüphane detayında ikinci satır); tek ad varsa undefined. */
+export function otherName(ex: Pick<Exercise, 'name' | 'nameTr'>): string | undefined {
+  if (ex.nameTr === undefined) return undefined
+  return exName(ex) === ex.name ? ex.nameTr : ex.name
+}
+
+/** Listeyi gösterilen ada göre sıralar (yeni dizi). */
+export function sortByShownName(list: readonly Exercise[]): Exercise[] {
+  const collator = new Intl.Collator(exerciseNameLang())
+  return [...list].sort((a, b) => collator.compare(exName(a), exName(b)))
+}
+
 /**
- * Egzersiz adının dil etiketi. Kütüphane adları İngilizcedir; sayfa `tr` olduğu için büyük harfe
- * çevirmede "Medium" → "MEDİUM" olur. Özel (kullanıcının yazdığı) adlar sayfa dilinde kalır.
+ * Gösterilen adın dil etiketi. İngilizce ad Türkçe sayfada büyük harfe çevrilirken "Medium" → "MEDİUM"
+ * olmasın diye 'en' işaretlenir. Türkçe gösterilen ve özel (kullanıcının yazdığı) adlar sayfa dilinde kalır.
  */
-export function nameLang(ex: Pick<Exercise, 'custom'> | undefined): 'en' | undefined {
-  return ex && !ex.custom ? 'en' : undefined
+export function nameLang(ex: Pick<Exercise, 'custom' | 'nameTr'> | undefined): 'en' | undefined {
+  if (!ex || ex.custom) return undefined
+  return exerciseNameLang() === 'tr' && ex.nameTr !== undefined ? undefined : 'en'
 }
 
 const UNILATERAL_NAME =
@@ -165,7 +192,7 @@ export function isTimedName(name: string): boolean {
 const DISTANCE_NAME =
   /\b(running|run|jogging|jog|treadmill|walking|walk|hiking|hike|cycling|bicycling|bike|biking|spinning|rowing|rower|ergometer|elliptical|swimming|swim)\b/i
 const NOT_DISTANCE_NAME =
-  /lunge|crunch|walkout|monster|band|farmer|yoke|sled|carry|squat|stretch|air bike|bear|plank|\b(upright|cable|barbell|dumbbell|kettlebell|bent|seated|inverted|t-bar|pendlay|renegade|landmine)\b/i
+  /lunge|crunch|walkout|monster|band|farmer|yoke|sled|carry|squat|stretch|air bike|bear|plank|upright row|\b(cable|barbell|dumbbell|kettlebell|bent|seated|inverted|t-bar|pendlay|renegade|landmine)\b/i
 
 /** Adından mesafe egzersizi olduğu anlaşılan kardiyo için varsayılan öneri (kullanıcı "Mesafe" ile değiştirebilir). */
 export function isDistanceName(name: string): boolean {
@@ -200,22 +227,27 @@ function fold(s: string): string {
     .replace(/ı/g, 'i')
 }
 
-/** Arama metni egzersiz adında, birincil kasın ya da ekipmanın Türkçe etiketinde geçiyorsa eşleşir. */
-function matchesQuery(e: Exercise, q: string): boolean {
-  return (
-    fold(e.name).includes(q) ||
-    e.primaryMuscles.some((m) => fold(muscleLabel(m)).includes(q)) ||
-    (!!e.equipment && fold(equipmentLabel(e.equipment)).includes(q))
-  )
+/**
+ * Arama metni: iki dildeki ad, diğer adlar, birincil kas ve ekipman etiketi. Ayar ne olursa olsun iki dilde de
+ * aranır. Tireli adlar boşlukla da bulunur ("pull up" → "Pull-Up").
+ */
+function searchText(e: Exercise): string {
+  const parts = [e.name, e.nameTr ?? '', ...(e.aliases ?? []), ...e.primaryMuscles.map(muscleLabel), e.equipment ? equipmentLabel(e.equipment) : '']
+  return fold(parts.join(' | ')).replace(/-/g, ' ')
 }
 
 export function filterExercises(list: Exercise[], f: ExerciseFilter): Exercise[] {
-  const q = fold(f.query.trim())
+  // Her kelime bir yerde geçmeli, sıra önemsiz: "press bench" ve "göğüs dambıl" da sonuç verir.
+  const words = fold(f.query).replace(/-/g, ' ').split(/\s+/).filter(Boolean)
+  const matches = (e: Exercise): boolean => {
+    const text = searchText(e)
+    return words.every((w) => text.includes(w))
+  }
   return list.filter(
     (e) =>
-      (!q || matchesQuery(e, q)) &&
       (!f.muscle || e.primaryMuscles.includes(f.muscle)) &&
-      (!f.equipment || e.equipment === f.equipment),
+      (!f.equipment || e.equipment === f.equipment) &&
+      (words.length === 0 || matches(e)),
   )
 }
 

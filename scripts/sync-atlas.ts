@@ -11,7 +11,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { atlasToCatalog, type AtlasExercise } from '../src/lib/atlasAdapter.ts'
-import { libraryProblems, type LegacyRecord } from '../src/lib/exerciseData.ts'
+import { libraryProblems, lostIds, type LegacyRecord } from '../src/lib/exerciseData.ts'
+import { RENAMED_EXERCISES } from '../src/lib/renamedExercises.ts'
 
 export const REPOSITORY = 'yagizerentunay/open-exercise-atlas'
 const DIST = 'dist/exercises.json'
@@ -274,6 +275,11 @@ export async function syncAtlas(opts: SyncOptions): Promise<SyncResult> {
   const catalog = atlasToCatalog(records, previousLegacy, { mediaFiles: new Set(mediaBytes.keys()) })
   const problems = libraryProblems(catalog.library)
   if (problems.length > 0) throw new Error(`Üretilen kütüphane geçersiz:\n  ${problems.join('\n  ')}`)
+  const previousLibrary = JSON.parse(readText(path.join(root, OUT_LIBRARY)) ?? '[]') as { id: string }[]
+  const lost = lostIds([...previousLibrary, ...previousLegacy], catalog.library, catalog.legacy, RENAMED_EXERCISES)
+  if (lost.length > 0) {
+    throw new Error(`Yayınlanmış kimlikler kayboluyor (geçmiş kopar); yeni kimliği src/lib/renamedExercises.ts'e ekle:\n  ${lost.join('\n  ')}`)
+  }
   const outputs = new Map<string, string | Buffer>([
     [OUT_LIBRARY, formatRows(catalog.library)],
     [OUT_LEGACY, formatRows(catalog.legacy)],

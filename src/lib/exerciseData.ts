@@ -11,8 +11,11 @@
  */
 export interface LibraryRecord {
   id: string
+  /** İngilizce ad: eşleştirme ve "süreli mi, tek taraflı mı" kuralları buna bakar. */
   name: string
-  /** Aynı hareketin eski ya da yaygın diğer adları; yalnız Strong/Hevy içe aktarma eşleştirmesinde kullanılır. */
+  /** Türkçe ad; yalnız `name`den farklıysa bulunur. Gösterim için bkz. lib/exercises.ts exName. */
+  nameTr?: string
+  /** Aynı hareketin eski ya da yaygın diğer adları; kütüphane araması ve Strong/Hevy içe aktarma eşleştirmesi kullanır. */
   aliases?: string[]
   level: string
   equipment: string | null
@@ -36,6 +39,8 @@ export interface LibraryRecord {
 export interface LegacyRecord {
   id: string
   name: string
+  /** Türkçe ad; yalnız Atlas kaydına bağlı eski kimliklerde bulunur. */
+  nameTr?: string
   equipment: string | null
   primaryMuscles: string[]
   secondaryMuscles: string[]
@@ -46,6 +51,7 @@ export function libraryProblems(records: readonly LibraryRecord[]): string[] {
   const problems: string[] = []
   const ids = new Set<string>()
   const names = new Set<string>()
+  const namesTr = new Set<string>()
   for (const e of records) {
     const at = e.id || '(kimliksiz)'
     if (!e.id) problems.push('kimliği olmayan kayıt')
@@ -54,6 +60,11 @@ export function libraryProblems(records: readonly LibraryRecord[]): string[] {
     if (!e.name.trim()) problems.push(`${at}: ad boş`)
     if (names.has(e.name)) problems.push(`${at}: ad tekrarı (${e.name})`)
     names.add(e.name)
+    if (e.nameTr !== undefined) {
+      if (!e.nameTr.trim()) problems.push(`${at}: Türkçe ad boş`)
+      if (namesTr.has(e.nameTr)) problems.push(`${at}: Türkçe ad tekrarı (${e.nameTr})`)
+      namesTr.add(e.nameTr)
+    }
     if (e.aliases?.includes(e.name)) problems.push(`${at}: diğer ad asıl adla aynı`)
     if (e.primaryMuscles.length === 0) problems.push(`${at}: birincil kas yok`)
     if (e.illustration !== undefined && !/^exercises\/[a-z0-9-]+\.(webp|png)$/.test(e.illustration)) {
@@ -66,4 +77,19 @@ export function libraryProblems(records: readonly LibraryRecord[]): string[] {
     }
   }
   return problems
+}
+
+/**
+ * Daha önce yayınlanmış ama yeni katalogda ve eski kimlik tablosunda çözülemeyen kimlikler. Boş olmalı: geçmişi
+ * bu kimlikle kaydedilmiş egzersiz ham kimlikle görünür ve ilerlemesi kopardı. Kimlik değiştiyse yenisi
+ * `src/lib/renamedExercises.ts` tablosuna yazılır.
+ */
+export function lostIds(
+  previous: readonly { id: string }[],
+  library: readonly { id: string }[],
+  legacy: readonly { id: string }[],
+  renamed: Readonly<Record<string, string>>,
+): string[] {
+  const known = new Set([...library, ...legacy].map((e) => e.id))
+  return previous.map((e) => e.id).filter((id) => !known.has(id) && !known.has(Object.hasOwn(renamed, id) ? renamed[id] : ''))
 }

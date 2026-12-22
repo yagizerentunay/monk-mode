@@ -29,6 +29,20 @@ describe('atlasToCatalog: kayıt alanları', () => {
     expect(library.map((e) => e.id)).toEqual(['monk-chest-archer-push-up', 'atlas:plank'])
   })
 
+  it('Türkçe ad nameTr olur (aynıysa yazılmaz); asıl adla aynı olan diğer ad atlanır, ek eski kimlik de Türkçe adı taşır', () => {
+    const { library, legacy } = atlasToCatalog(
+      [
+        atlas({ id: 'a', name: { en: 'Alpha', tr: 'Alfa' }, aliases: ['Alpha', 'A-Move'], legacyIds: ['Alpha_1', 'Alpha_2'] }),
+        atlas({ id: 'b', name: { en: 'Beta', tr: 'Beta' }, aliases: ['Beta'] }),
+      ],
+      [],
+    )
+    expect(library[0]).toMatchObject({ name: 'Alpha', nameTr: 'Alfa', aliases: ['A-Move'] })
+    expect('nameTr' in library[1]).toBe(false)
+    expect('aliases' in library[1]).toBe(false)
+    expect(legacy).toMatchObject([{ id: 'Alpha_2', name: 'Alpha', nameTr: 'Alfa' }])
+  })
+
   it('ad name.en, diğer adlar aynen geçer; boş aliases alanı yazılmaz', () => {
     const { library } = atlasToCatalog(
       [

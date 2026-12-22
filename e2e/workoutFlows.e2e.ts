@@ -163,8 +163,8 @@ test('lb birimi: gösterim dönüşür, girilen değer kg olarak saklanır', asy
 test('egzersiz değiştir: seçilen egzersizle değişir, rutin değişmez', async ({ page }) => {
   await startRoutine(page, stateWith([cfg(BENCH, { sets: 2, reps: 5, weight: 60 })]))
   await page.getByRole('button', { name: 'Değiştir' }).click()
-  await page.getByRole('dialog').locator('.exrow').filter({ hasText: 'Dumbbell Bench Press' }).first().click()
-  await expect(page.locator('.exhead')).toHaveText('Dumbbell Bench Press')
+  await page.getByRole('dialog').locator('.exrow').filter({ hasText: 'Dambılla Bench Press' }).first().click()
+  await expect(page.locator('.exhead')).toHaveText('Dambılla Bench Press')
   await expect(page.getByRole('button', { name: 'Seti tamamla' })).toHaveCount(2)
   const s = await readState(page)
   expect(s.routines[0].ex[0].exId).toBe(BENCH)

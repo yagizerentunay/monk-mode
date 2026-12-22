@@ -30,14 +30,16 @@ test('eski kimlikli geçmiş adıyla görünür, kütüphane yalnız kendi harek
   await page.locator('.exrow', { hasText: 'E2E Eski' }).click()
   const names = page.getByRole('dialog').locator('.exname')
   await expect(names.filter({ hasText: 'Barbell Deadlift' })).toBeVisible()
-  await expect(names.filter({ hasText: 'Barbell Curl' })).toBeVisible()
+  await expect(names.filter({ hasText: 'Halterle Pazı Curl' })).toBeVisible()
   await expect(names.filter({ hasText: 'Unknown_Move' })).toBeVisible()
   await page.keyboard.press('Escape')
 
   await page.goto('./#/library')
   await expect(page.getByText(`${CATALOG_SIZE} egzersiz`)).toBeVisible()
   await page.getByPlaceholder('Egzersiz ara…').fill('barbell deadlift')
-  await expect(page.getByText('0 egzersiz')).toBeVisible()
+  // Arama kelimeleri ekipmanda da arar; "Conventional Deadlift" bulunur ama eski kayıt listeye girmez.
+  await expect(page.locator('.exrow', { hasText: 'Klasik Deadlift' })).toBeVisible()
+  await expect(page.locator('.exname', { hasText: /^Barbell Deadlift$/ })).toHaveCount(0)
 
   await page.getByPlaceholder('Egzersiz ara…').fill('barbell curl')
   const thumb = page.locator('.exrow img.thumb').first()
@@ -74,7 +76,7 @@ test('önbellekteki eski egzersiz listesi, ağdaki güncel liste varken kullanı
 test('Atlas illustration is used as thumbnail', async ({ page }) => {
   await page.goto('./#/library')
   await page.getByPlaceholder('Egzersiz ara…').fill('dumbbell bench press')
-  const row = page.locator('.exrow', { hasText: 'Dumbbell Bench Press' }).first()
+  const row = page.locator('.exrow', { hasText: 'Dambılla Bench Press' }).first()
   const thumb = row.locator('img.thumb')
   await expect(thumb).toBeVisible()
   await expect(thumb).toHaveAttribute('src', /exercises\/dumbbell-bench-press\.webp$/)

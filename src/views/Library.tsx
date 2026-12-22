@@ -4,7 +4,7 @@ import { BottomSheet } from '../components/BottomSheet.tsx'
 import { ExerciseBrowser } from '../components/ExerciseBrowser.tsx'
 import { ExerciseHistory } from '../components/ExerciseHistory.tsx'
 import { MuscleFixEditor } from '../components/MuscleFixEditor.tsx'
-import { instructionsFor, nameLang, thumbSource, type Exercise } from '../lib/exercises.ts'
+import { exName, instructionsFor, nameLang, otherName, thumbSource, type Exercise } from '../lib/exercises.ts'
 import { MUSCLES } from '../lib/muscles.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { EQUIPMENT_LABEL, equipmentLabel, muscleLabel } from '../lib/labels.ts'
@@ -16,7 +16,7 @@ function Detail({ ex }: { ex: Exercise }) {
   if (editing) {
     return (
       <div className="stack">
-        <div className="exname exdetail-name" lang={nameLang(ex)}>{ex.name}</div>
+        <div className="exname exdetail-name" lang={nameLang(ex)}>{exName(ex)}</div>
         <MuscleFixEditor ex={ex} onClose={() => setEditing(false)} />
       </div>
     )
@@ -24,7 +24,8 @@ function Detail({ ex }: { ex: Exercise }) {
   return (
     <div className="stack">
       <div className="eyebrow">{t('stats.exerciseAria')}</div>
-      <div className="exname exdetail-name" lang={nameLang(ex)}>{ex.name}</div>
+      <div className="exname exdetail-name" lang={nameLang(ex)}>{exName(ex)}</div>
+      {otherName(ex) && <div className="sub" lang={nameLang(ex) ? 'tr' : 'en'}>{otherName(ex)}</div>}
       <div className="sub">
         {ex.primaryMuscles.map(muscleLabel).join(', ')}
         {ex.secondaryMuscles.length > 0 && ` · ${t('library.secondary', { list: ex.secondaryMuscles.map(muscleLabel).join(', ') })}`}
@@ -34,7 +35,7 @@ function Detail({ ex }: { ex: Exercise }) {
       <button className="btn small" onClick={() => setEditing(true)}>{t('fix.title')}</button>
       <ExerciseHistory exId={ex.id} />
       {ex.illustration ? (
-        <img className="exdetail-img" src={ex.illustration} alt={ex.name} loading="lazy" />
+        <img className="exdetail-img" src={ex.illustration} alt={exName(ex)} loading="lazy" />
       ) : (
         thumbSource(ex) && (
           <div className="stack">

@@ -170,7 +170,9 @@ describe('gerçek egzersiz kütüphanesi', () => {
     ['Squat', null],
     ['Leg Curl (Machine)', null],
     ['Bulgarian Split Squat (Dumbbell)', 'atlas:dumbbell-bulgarian-split-squat'],
-    ['Skullcrusher (Barbell)', null],
+    ['Skullcrusher (Barbell)', 'atlas:barbell-lying-triceps-extension'],
+    // "V-Squat Machine" ve diz çökerek yapılan curl genel ada karşılık gelmez.
+    ['Squat (Machine)', null],
     ['Pec Deck (Machine)', null],
     ['Zumba', null],
   ]

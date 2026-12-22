@@ -1,5 +1,5 @@
 import { t } from '../i18n/index.ts'
-import { isTimedName } from '../lib/exercises.ts'
+import { exNameOf, isTimedName } from '../lib/exercises.ts'
 import { STARTER_TEMPLATES, substitutesOf, type StarterTemplate, type TemplateExercise } from '../lib/starterTemplates.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { addTemplateRoutines } from '../store/addTemplate.ts'
@@ -51,10 +51,10 @@ export function StarterTemplates({ onAdded }: Props) {
                     <b>{day.name}</b>
                     <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
                       {day.ex.map((e) => {
-                        const name = byId.get(e.exId)?.name ?? e.exId
+                        const known = byId.get(e.exId)
                         return (
                           <li key={e.exId} className="sub">
-                            {name} · {planText(e, isTimedName(name))}
+                            {exNameOf(byId, e.exId)} · {planText(e, isTimedName(known?.name ?? e.exId))}
                           </li>
                         )
                       })}
@@ -64,7 +64,7 @@ export function StarterTemplates({ onAdded }: Props) {
                 {subs.length > 0 && (
                   <p className="sub" style={{ margin: 0 }}>
                     {t('tpl.substitutes', {
-                      list: subs.map((s) => `${byId.get(s.exId)?.name ?? s.exId} (${t('swap.insteadOf', { name: s.for })})`).join(', '),
+                      list: subs.map((s) => `${exNameOf(byId, s.exId)} (${t('swap.insteadOf', { name: s.for })})`).join(', '),
                     })}
                   </p>
                 )}

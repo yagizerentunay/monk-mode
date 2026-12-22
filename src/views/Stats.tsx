@@ -14,6 +14,7 @@ import { formatAxisDay, formatShortDay } from '../lib/calendar.ts'
 import { formatLongClock } from '../lib/distance.ts'
 import { goalFor } from '../lib/goals.ts'
 import { formatDecimal, formatWeight, kgToUnit } from '../lib/units.ts'
+import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { doneSetCount, exerciseHistory, hasVolume, workoutVolume } from '../lib/workout.ts'
 import { useStore } from '../store/useStore.ts'
@@ -94,7 +95,7 @@ export function Stats() {
           <>
             <select className="input" value={selected} onChange={(e) => setChosen(e.target.value)} aria-label={t('stats.exerciseAria')}>
               {exIds.map((id) => (
-                <option key={id} value={id}>{byId.get(id)?.name ?? id}</option>
+                <option key={id} value={id}>{exNameOf(byId, id)}</option>
               ))}
             </select>
             {lastPt && (

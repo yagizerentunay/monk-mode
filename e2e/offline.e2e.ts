@@ -29,7 +29,7 @@ test('service worker önbelleğiyle çevrimdışı açılır, veri ve egzersizle
   // Egzersiz listesi de önbellekten gelir: arama sonucu çıkmalı.
   await page.goto('./#/library')
   await page.getByPlaceholder('Egzersiz ara…').fill('bench press')
-  const bench = page.locator('.exname', { hasText: 'Barbell Bench Press' }).first()
+  const bench = page.locator('.exname', { hasText: 'Halterle Bench Press' }).first()
   await expect(bench).toBeVisible()
   // Talimatlar kayıtla birlikte gelir; detay çevrimdışı da açılmalı.
   await bench.click()

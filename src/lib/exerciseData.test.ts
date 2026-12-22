@@ -70,7 +70,7 @@ describe('eski kimlik tablosu (public/data/legacy-exercises.json)', () => {
 
   it('yalnız ad, kas ve ekipman taşır (görsel ve talimat yok)', () => {
     for (const e of legacy) {
-      expect(Object.keys(e).sort(), e.id).toEqual(['equipment', 'id', 'name', 'primaryMuscles', 'secondaryMuscles'])
+      expect(Object.keys(e).filter((k) => k !== 'nameTr').sort(), e.id).toEqual(['equipment', 'id', 'name', 'primaryMuscles', 'secondaryMuscles'])
     }
   })
 })
