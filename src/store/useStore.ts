@@ -15,6 +15,7 @@ import { cleanNote, NOTE_MAX } from '../lib/notes.ts'
 import { moveEntryAt } from '../lib/editWorkout.ts'
 import { deriveSet, toBilateral, toUnilateral, type Side } from '../lib/sets.ts'
 import { distanceSets, swapEntry, toggleDistanceEntry, toggleTimedEntry } from '../lib/swap.ts'
+import { NEXT_IN_ROTATION } from '../lib/program.ts'
 import { DEFAULT_TIMED_SEC } from '../lib/timed.ts'
 import { buildFreeWorkout, buildWorkout, dayString, finalizeSet, lastEntryFor, lastSetup, newId } from '../lib/workout.ts'
 import { loadState, saveState, STORAGE_KEY, useStorageStatus } from './persist.ts'
@@ -64,8 +65,16 @@ export interface Actions {
    * hafta günlerini (gün -> rutin kimliği) geri verir; o arada başka rutine atanmış günlere dokunmaz.
    * Aynı kimlikli rutin varsa hiçbir şey yapmaz.
    */
-  restoreRoutine(routine: Routine, index: number, days: number[]): void
+  restoreRoutine(routine: Routine, index: number, days: number[], rotationIndex?: number): void
+  /** Günü bir rutine, sıraya (`NEXT_IN_ROTATION`) ya da dinlenmeye (null) bağlar. */
   assignDay(day: number, routineId: string | null): void
+  /**
+   * Programı kurar: `days` günlerinde `rotation` sırasındaki rutinler dönüşümlü yapılır. Seçilmeyen günlerin
+   * sabit rutinleri yerinde kalır; daha önce sıraya bağlı olup artık seçilmeyen günler dinlenme olur.
+   */
+  setProgram(days: readonly number[], rotation: readonly string[]): void
+  /** Programın önceki hâlini geri koyar (geri alma). */
+  restoreProgram(program: Pick<State, 'week' | 'rotation'>): void
   startWorkout(routineId: string): void
   /** Rutinsiz boş bir antrenman başlatır; egzersizler `addExerciseToActive` ile eklenir. Aktif seans varsa dokunmaz. */
   startFreeWorkout(): void
@@ -177,16 +186,20 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => ({
       routines: s.routines.filter((r) => r.id !== id),
       week: Object.fromEntries(Object.entries(s.week).filter(([, rid]) => rid !== id)),
+      rotation: s.rotation.filter((rid) => rid !== id),
     })),
 
-  restoreRoutine: (routine, index, days) =>
+  restoreRoutine: (routine, index, days, rotationIndex = -1) =>
     set((s) => {
       if (s.routines.some((r) => r.id === routine.id)) return {}
       const routines = [...s.routines]
       routines.splice(Math.min(Math.max(index, 0), routines.length), 0, routine)
       const week = { ...s.week }
       for (const day of days) if (week[day] === undefined) week[day] = routine.id
-      return { routines, week }
+      if (rotationIndex < 0) return { routines, week }
+      const rotation = [...s.rotation]
+      rotation.splice(Math.min(rotationIndex, rotation.length), 0, routine.id)
+      return { routines, week, rotation }
     }),
 
   assignDay: (day, routineId) =>
@@ -196,6 +209,15 @@ export const useStore = create<Store>((set, get) => ({
       else delete week[day]
       return { week }
     }),
+
+  setProgram: (days, rotation) =>
+    set((s) => {
+      const week = Object.fromEntries(Object.entries(s.week).filter(([, id]) => id !== NEXT_IN_ROTATION)) as State['week']
+      for (const day of days) week[day] = NEXT_IN_ROTATION
+      return { week, rotation: [...rotation] }
+    }),
+
+  restoreProgram: ({ week, rotation }) => set(() => ({ week, rotation })),
 
   startWorkout: (routineId) => {
     const s = get()
@@ -548,6 +570,7 @@ export function snapshot(s: Store): State {
     goals: s.goals,
     block: s.block,
     pastBlocks: s.pastBlocks,
+    rotation: s.rotation,
   }
 }
 

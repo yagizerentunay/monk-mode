@@ -26,16 +26,17 @@ export function deleteWorkoutWithUndo(id: string): void {
 
 /** Rutini siler; geri alınca eski sırasına ve (hâlâ boşsa) hafta günlerine döner. */
 export function deleteRoutineWithUndo(id: string): void {
-  const { routines, week } = useStore.getState()
+  const { routines, week, rotation } = useStore.getState()
   const index = routines.findIndex((r) => r.id === id)
   if (index < 0) return
   const routine = routines[index]
   const days = Object.entries(week)
     .filter(([, rid]) => rid === id)
     .map(([day]) => Number(day))
+  const turn = rotation.indexOf(id)
   backup(t('snapshot.beforeDeleteRoutine'))
   useStore.getState().deleteRoutine(id)
-  useToast.getState().show(t('toast.routineDeleted'), () => useStore.getState().restoreRoutine(routine, index, days))
+  useToast.getState().show(t('toast.routineDeleted'), () => useStore.getState().restoreRoutine(routine, index, days, turn))
 }
 
 /** Kuvvet hedefini siler; geri alınca eski sırasına döner. */

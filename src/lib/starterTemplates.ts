@@ -47,6 +47,8 @@ export interface StarterTemplate {
   note?: string
   /** Yeni başlayan için varsayılan öneri. */
   recommended?: boolean
+  /** Program kurarken önerilen günler (0 = Pazar … 6 = Cumartesi). */
+  weekdays: readonly number[]
   days: TemplateDay[]
 }
 
@@ -102,6 +104,7 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get schedule() {
       return t('tpl.fullBody.schedule')
     },
+    weekdays: [1, 3, 5],
     recommended: true,
     days: [
       {
@@ -138,6 +141,7 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get schedule() {
       return t('tpl.upperLower.schedule')
     },
+    weekdays: [1, 2, 4, 5],
     days: [
       {
         get name() {
@@ -204,6 +208,7 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     get schedule() {
       return t('tpl.ppl.schedule')
     },
+    weekdays: [1, 2, 3, 4, 5, 6],
     get note() {
       return t('tpl.ppl.note')
     },
@@ -272,7 +277,7 @@ function toCfg(t: TemplateExercise, found: Exercise): ExCfg {
 }
 
 /** "Push" doluysa "Push (2)", o da doluysa "Push (3)": mevcut rutinlerin ve aynı gruptakilerin adlarıyla çakışmaz. */
-function uniqueName(name: string, taken: Set<string>): string {
+export function uniqueName(name: string, taken: Set<string>): string {
   if (!taken.has(name)) return name
   for (let n = 2; ; n++) {
     const candidate = `${name} (${n})`

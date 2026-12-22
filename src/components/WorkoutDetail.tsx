@@ -14,6 +14,7 @@ import { hasVolume, workoutVolume } from '../lib/workout.ts'
 import type { Workout } from '../store/schema.ts'
 import { deleteWorkoutWithUndo } from '../store/undoDelete.ts'
 import { useStore } from '../store/useStore.ts'
+import { SaveAsRoutine } from './SessionRoutine.tsx'
 import { ShareCardButton } from './ShareCardButton.tsx'
 import { WorkoutEditor } from './WorkoutEditor.tsx'
 
@@ -87,6 +88,7 @@ export function WorkoutDetail({ workout, onClose, hideDate }: Props) {
         )
       })}
       <ShareCardButton workout={workout} prs={prs} />
+      <SaveAsRoutine workout={workout} />
       <div className="row">
         {canRepeat && (
           <button

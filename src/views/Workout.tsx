@@ -10,6 +10,7 @@ import { BackupNudge } from '../components/BackupNudge.tsx'
 import { RirSummary } from '../components/RirSummary.tsx'
 import { Seal } from '../components/Brand.tsx'
 import { SetRow } from '../components/SetRow.tsx'
+import { RoutineDiffCard, SaveAsRoutine } from '../components/SessionRoutine.tsx'
 import { ShareCardButton } from '../components/ShareCardButton.tsx'
 import { SwapSheet } from '../components/SwapSheet.tsx'
 import { WorkoutClock } from '../components/WorkoutClock.tsx'
@@ -35,12 +36,14 @@ import { applyRirToEntry, previousRir } from '../lib/rir.ts'
 import { formatSet } from '../lib/sets.ts'
 import { hasCompletedWork } from '../lib/swap.ts'
 import { formatDuration } from '../lib/timed.ts'
+import { planFor } from '../lib/program.ts'
+import { diffRoutine } from '../lib/sessionRoutine.ts'
 import { groupLetter, restAfter, supersetInfo } from '../lib/superset.ts'
 import { formatWeight } from '../lib/units.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { useWakeLock } from '../lib/useWakeLock.ts'
 import { zeroWeightFlags } from '../lib/zeroWeight.ts'
-import { doneSetCount, hasVolume, isPR, lastEntryFor, lastTwoEntriesFor, partialSetCount, workoutVolume } from '../lib/workout.ts'
+import { dayString, doneSetCount, hasVolume, isPR, lastEntryFor, lastTwoEntriesFor, partialSetCount, workoutVolume } from '../lib/workout.ts'
 import type { Workout as WorkoutT } from '../store/schema.ts'
 import { useToast } from '../store/toast.ts'
 import { useStore } from '../store/useStore.ts'
@@ -50,6 +53,8 @@ interface Summary {
   prs: { name: string; lang?: 'en' }[]
   /** Bu antrenmanla ulaşılan kuvvet hedefleri (kutlama bir kez, burada). */
   goals: { name: string; lang?: 'en'; target: number }[]
+  /** Seansta rutinin yapısı değiştiyse rutine yazma önerisi. */
+  diff: ReturnType<typeof diffRoutine>
 }
 
 /** Kayıtlı dinlenme sayacının bitişi (süresi dolduysa null). */
@@ -58,11 +63,14 @@ const savedRest = (workoutId: string) => loadRest(workoutId, Date.now())
 function Starter() {
   const routines = useStore((s) => s.routines)
   const week = useStore((s) => s.week)
+  const rotation = useStore((s) => s.rotation)
+  const workouts = useStore((s) => s.workouts)
   const start = useStore((s) => s.startWorkout)
   const startFree = useStore((s) => s.startFreeWorkout)
   const navigate = useNavigate()
   const [today] = useState(() => new Date().getDay())
-  const todayId = week[today]
+  const todayKey = dayString()
+  const todayId = planFor({ routines, week, rotation, workouts }, todayKey, todayKey)?.routine?.id
 
   return (
     <div className="stack wk">
@@ -205,7 +213,9 @@ export function Workout() {
   const deloadWeek = !!active && !!block && inDeloadWeek(block, active.d, weekStart)
 
   if (summary) {
-    const { workout, prs, goals } = summary
+    const { prs, goals, diff } = summary
+    // Özetteyken RIR eklenebilir ya da antrenman yeni bir rutine bağlanabilir: hep mağazadaki güncel hâli.
+    const workout = workouts.find((w) => w.id === summary.workout.id) ?? summary.workout
     const mins = Math.max(1, Math.round(((workout.end ?? workout.start) - workout.start) / 60000))
     return (
       <div className="stack wk">
@@ -231,11 +241,9 @@ export function Workout() {
           describeEx={(exId) => ({ name: exNameOf(byId, exId), lang: nameLang(byId.get(exId)) })}
           skipped={rirSkipped}
           onApply={(entryIdx, rir) => {
-            // Kaydedilmiş antrenman güncellenir (id/sıra/tarih aynı); özet de yeni halini gösterir.
+            // Kaydedilmiş antrenman güncellenir (id/sıra/tarih aynı); özet mağazadan yeni halini gösterir.
             const next = applyRirToEntry(workout, entryIdx, rir)
-            if (next === workout) return
-            updateWorkout(next)
-            setSummary({ ...summary, workout: next })
+            if (next !== workout) updateWorkout(next)
           }}
           onSkip={() => setRirSkipped(true)}
         />
@@ -255,6 +263,8 @@ export function Workout() {
             {prs.map((p) => <div key={p.name} className="wk-pr-item" lang={p.lang}>{p.name}</div>)}
           </div>
         )}
+        {diff && <RoutineDiffCard routine={diff.routine} changes={diff.changes} />}
+        <SaveAsRoutine workout={workout} />
         <ShareCardButton workout={workout} prs={prs} />
         <BackupNudge />
         <button className="btn primary block" onClick={() => navigate('/')}>{t('workout.backHome')}</button>
@@ -288,6 +298,9 @@ export function Workout() {
     const prs = active.entries
       .filter((e) => isPR(workouts, { ...e, sets: e.sets.filter((x) => x.done) }))
       .map((e) => ({ name: exNameOf(byId, e.exId), lang: nameLang(byId.get(e.exId)) }))
+    // Bitirmek yapılmayan setleri siler; yapı farkı bu yüzden önce hesaplanır.
+    const routine = routines.find((r) => r.id === routineId)
+    const diff = routine ? diffRoutine(routine, active, deloadWeek) : null
     const finished = finishWorkout()
     // Veri artık değerli: tarayıcıdan kalıcı depolama iste (bu tıklama kullanıcı jesti sayılır). Sonucu beklemeyiz.
     if (finished) void requestPersistOnce()
@@ -301,7 +314,7 @@ export function Workout() {
     const goals = finished
       ? settleGoals().map((g) => ({ name: exNameOf(byId, g.exId), lang: nameLang(byId.get(g.exId)), target: g.target }))
       : []
-    if (finished) setSummary({ workout: finished, prs, goals })
+    if (finished) setSummary({ workout: finished, prs, goals, diff })
     else navigate('/')
   }
 

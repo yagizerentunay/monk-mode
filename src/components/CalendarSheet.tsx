@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { draftForDate } from '../lib/backdate.ts'
 import { formatDayTitle, MONTH_NAMES, monthGrid, parseDay, shiftMonth, weekdayOrder } from '../lib/calendar.ts'
 import { DAY_SHORT } from '../lib/dates.ts'
+import { planFor, type DayPlan } from '../lib/program.ts'
 import { formatWeight } from '../lib/units.ts'
 import { dayString, doneSetCount, hasVolume, workoutVolume } from '../lib/workout.ts'
 import type { Routine, Workout } from '../store/schema.ts'
@@ -35,6 +36,7 @@ function CalendarSheetInner({ onClose, initialDate }: { onClose: () => void; ini
   const workouts = useStore((s) => s.workouts)
   const routines = useStore((s) => s.routines)
   const week = useStore((s) => s.week)
+  const rotation = useStore((s) => s.rotation)
   const weekStart = useStore((s) => s.settings.weekStart)
   const addWorkout = useStore((s) => s.addWorkout)
 
@@ -46,7 +48,7 @@ function CalendarSheetInner({ onClose, initialDate }: { onClose: () => void; ini
   })
 
   const trained = useMemo(() => new Set(workouts.map((w) => w.d)), [workouts])
-  const plannedOn = (date: string): Routine | undefined => routines.find((r) => r.id === week[parseDay(date).getDay()])
+  const plannedOn = (date: string): DayPlan | undefined => planFor({ routines, week, rotation, workouts }, date, today)
   const goDay = (date: string) => setView({ kind: 'day', date })
 
   const detailWorkout = view.kind === 'detail' ? workouts.find((w) => w.id === view.id) : undefined
@@ -104,7 +106,7 @@ function CalendarSheetInner({ onClose, initialDate }: { onClose: () => void; ini
         {effective.kind === 'pick' && (
           <div className="stack">
             {[...routines]
-              .sort((a, b) => Number(b.id === plannedOn(effective.date)?.id) - Number(a.id === plannedOn(effective.date)?.id))
+              .sort((a, b) => Number(b.id === plannedOn(effective.date)?.routine?.id) - Number(a.id === plannedOn(effective.date)?.routine?.id))
               .map((r) => (
                 <button
                   key={r.id}
@@ -115,7 +117,7 @@ function CalendarSheetInner({ onClose, initialDate }: { onClose: () => void; ini
                     <div className="exname">{r.name}</div>
                     <div className="sub">{t('count.exercises', { n: r.ex.length })}</div>
                   </div>
-                  {r.id === plannedOn(effective.date)?.id && <span className="badge on">{t('calendar.plannedBadge')}</span>}
+                  {r.id === plannedOn(effective.date)?.routine?.id && <span className="badge on">{t('calendar.plannedBadge')}</span>}
                 </button>
               ))}
           </div>
@@ -194,7 +196,7 @@ interface DayProps {
   date: string
   today: string
   workouts: Workout[]
-  planned: Routine | undefined
+  planned: DayPlan | undefined
   hasRoutines: boolean
   onOpen: (id: string) => void
   onRecord: () => void
@@ -221,7 +223,7 @@ function DayView({ date, today, workouts, planned, hasRoutines, onOpen, onRecord
         <p className="sub" style={{ margin: 0 }}>
           {future ? t('calendar.future') : t('calendar.noWorkout')}
           {planned
-            ? ` ${t('calendar.planned', { name: planned.name, exercises: t('count.exercises', { n: planned.ex.length }) })}`
+            ? ` ${planned.routine ? t('calendar.planned', { name: planned.routine.name, exercises: t('count.exercises', { n: planned.routine.ex.length }) }) : t('program.pastTurn')}`
             : ` ${t('calendar.noPlan')}`}
         </p>
       )}

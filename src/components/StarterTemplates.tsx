@@ -3,10 +3,11 @@ import { exNameOf, isTimedName } from '../lib/exercises.ts'
 import { STARTER_TEMPLATES, substitutesOf, type StarterTemplate, type TemplateExercise } from '../lib/starterTemplates.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { addTemplateRoutines } from '../store/addTemplate.ts'
+import type { ProgramDraft } from './ProgramSheet.tsx'
 
 interface Props {
-  /** Şablon eklendiğinde (sheet kapansın). */
-  onAdded: () => void
+  /** Şablon eklendiğinde: eklenen rutinler ve önerilen günlerle program kurma açılır. */
+  onAdded: (draft: ProgramDraft) => void
 }
 
 /** Set × tekrar satırı; süreli hareketlerde tekrar yerine saniye yazar. */
@@ -23,7 +24,8 @@ export function StarterTemplates({ onAdded }: Props) {
   const { byId, loading, error } = useExercises()
 
   const add = (tpl: StarterTemplate) => {
-    if (addTemplateRoutines(tpl, byId)) onAdded()
+    const built = addTemplateRoutines(tpl, byId)
+    if (built) onAdded({ routineIds: built.routines.map((r) => r.id), weekdays: tpl.weekdays })
   }
 
   return (

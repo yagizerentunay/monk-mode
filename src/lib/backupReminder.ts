@@ -18,6 +18,7 @@ type Backed = Pick<State, 'workouts' | 'routines' | 'week' | 'bodyweight' | 'cus
   goals?: State['goals']
   block?: State['block']
   pastBlocks?: State['pastBlocks']
+  rotation?: State['rotation']
 }
 
 /**
@@ -35,6 +36,7 @@ export function fingerprint(data: Backed): string {
   // Hedefler de yalnız varsa (aynı gerekçe); etiketli dizi olarak girer, kas düzeltmesiyle karışmaz.
   if (data.goals && data.goals.length > 0) parts.push(['goals', data.goals])
   if (data.block || (data.pastBlocks && data.pastBlocks.length > 0)) parts.push(data.block ?? null, data.pastBlocks ?? [])
+  if (data.rotation && data.rotation.length > 0) parts.push(['rotation', data.rotation])
   const text = JSON.stringify(parts)
   let h1 = 0xdeadbeef
   let h2 = 0x41c6ce57
