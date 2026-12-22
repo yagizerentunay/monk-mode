@@ -1,5 +1,5 @@
 import type { ProgressionRule, SetEntry, Workout, WorkoutEntry } from '../store/schema.ts'
-import type { Exercise } from './exercises.ts'
+import { exName, type Exercise } from './exercises.ts'
 import { dropSet, warmupSet } from './intensity.ts'
 import { toUnilateral } from './sets.ts'
 import { DEFAULT_DISTANCE_M, DEFAULT_DISTANCE_SEC, DEFAULT_DISTANCE_SETS } from './distance.ts'
@@ -27,7 +27,7 @@ export function alternativesFor(
   const rank = (e: Exercise) => (e.equipment === current.equipment ? 0 : 2) + (usedIds.has(e.id) ? 0 : 1)
   return all
     .filter((e) => e.id !== current.id && !excludeIds.has(e.id) && e.primaryMuscles[0] === muscle)
-    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+    .sort((a, b) => rank(a) - rank(b) || exName(a).localeCompare(exName(b)))
     .slice(0, Math.max(0, limit))
 }
 

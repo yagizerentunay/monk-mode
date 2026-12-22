@@ -25,7 +25,7 @@ test('serbest antrenman: egzersiz son seansın değerleriyle eklenir ve rutinsiz
 
   await page.getByRole('button', { name: '+ Egzersiz ekle' }).click()
   await page.getByPlaceholder('Egzersiz ara…').fill('bench press')
-  await page.locator('.exrow', { has: page.locator('.exname', { hasText: /^Barbell Bench Press$/ }) }).click()
+  await page.locator('.exrow', { has: page.locator('.exname', { hasText: /^Halterle Bench Press$/ }) }).click()
 
   // Son seans: 2 set, 60 kg, en düşük tekrar 7.
   const complete = page.getByRole('button', { name: 'Seti tamamla' })

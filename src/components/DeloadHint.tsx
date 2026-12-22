@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { blockStatus, planDeloadThisWeek, withoutDeloadWeeks } from '../lib/block.ts'
 import { deloadCutText, deloadRirText, deloadSnoozeUntil, detectDeload, isDeloadSnoozed } from '../lib/deload.ts'
+import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { useStore } from '../store/useStore.ts'
 
@@ -40,7 +41,7 @@ function DeloadCard({ exIds, today, canPlan, inBlock }: { exIds: string[]; today
   const { byId } = useExercises()
   const setSettings = useStore((s) => s.setSettings)
   const planDeload = useStore((s) => s.planDeloadThisWeek)
-  const names = exIds.slice(0, MAX_NAMES).map((id) => byId.get(id)?.name ?? id)
+  const names = exIds.slice(0, MAX_NAMES).map((id) => exNameOf(byId, id))
   const more = exIds.length - names.length
 
   return (

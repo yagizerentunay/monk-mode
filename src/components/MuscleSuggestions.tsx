@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { t } from '../i18n/index.ts'
-import { nameLang, type Exercise } from '../lib/exercises.ts'
+import { exName, nameLang, type Exercise } from '../lib/exercises.ts'
 import { equipmentLabel } from '../lib/labels.ts'
 import { suggestExercises, type Suggestion } from '../lib/muscleSuggest.ts'
 import { MUSCLE_LABEL, type MuscleId } from '../lib/muscles.ts'
@@ -49,14 +49,14 @@ export function MuscleSuggestionList({ muscle, suggestions, routines, openId, no
               <li key={s.ex.id} className="tgt-sugg">
                 <div className="row between">
                   <div className="grow">
-                    <div className="exname" lang={nameLang(s.ex)}>{s.ex.name}</div>
+                    <div className="exname" lang={nameLang(s.ex)}>{exName(s.ex)}</div>
                     <div className="sub">{equipmentLabel(s.ex.equipment)} · {usage(s)}</div>
                   </div>
                   {routines.length > 0 && (
                     <button
                       type="button"
                       className="btn small"
-                      aria-label={t('suggest.addAria', { name: s.ex.name })}
+                      aria-label={t('suggest.addAria', { name: exName(s.ex) })}
                       aria-expanded={open}
                       onClick={() => onToggle(s.ex.id)}
                     >
@@ -65,7 +65,7 @@ export function MuscleSuggestionList({ muscle, suggestions, routines, openId, no
                   )}
                 </div>
                 {open && (
-                  <div className="tgt-picker" role="group" aria-label={t('suggest.pickAria', { name: s.ex.name })}>
+                  <div className="tgt-picker" role="group" aria-label={t('suggest.pickAria', { name: exName(s.ex) })}>
                     {routines.map((r) =>
                       routineHas(r, s.ex.id) ? (
                         <span key={r.id} className="tgt-had">{r.name} · {t('suggest.already')}</span>
@@ -74,7 +74,7 @@ export function MuscleSuggestionList({ muscle, suggestions, routines, openId, no
                           key={r.id}
                           type="button"
                           className="chip"
-                          aria-label={t('suggest.addToAria', { name: s.ex.name, routine: r.name })}
+                          aria-label={t('suggest.addToAria', { name: exName(s.ex), routine: r.name })}
                           onClick={() => onAdd(r.id, s.ex)}
                         >
                           {r.name}
@@ -115,7 +115,7 @@ export function MuscleSuggestions({ muscle }: { muscle: MuscleId }) {
     if (!next) return
     saveRoutine(next)
     setOpenId(null)
-    setNotice(t('suggest.added', { name: ex.name, routine: next.name }))
+    setNotice(t('suggest.added', { name: exName(ex), routine: next.name }))
   }
 
   return (

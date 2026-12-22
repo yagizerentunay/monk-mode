@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { setLanguageSetting } from '../i18n/index.ts'
+import { setExerciseNames, setLanguageSetting } from '../i18n/index.ts'
 import { insertWorkout } from '../lib/backdate.ts'
 import { addPastBlock, closeBlock, editBlock, newBlock, planDeloadThisWeek } from '../lib/block.ts'
 import { fingerprint, SNOOZE_DAYS } from '../lib/backupReminder.ts'
@@ -562,8 +562,10 @@ useStore.subscribe(() => saver.notify())
 
 // Arayüz dili ayardan gelir: açılışta ve ayar (ya da yedekten yükleme) değiştikçe i18n modülüne bildirilir.
 setLanguageSetting(useStore.getState().settings.language)
+setExerciseNames(useStore.getState().settings.exerciseNames)
 useStore.subscribe((s, prev) => {
   if (s.settings.language !== prev.settings.language) setLanguageSetting(s.settings.language)
+  setExerciseNames(s.settings.exerciseNames)
 })
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {

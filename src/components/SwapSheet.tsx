@@ -1,6 +1,6 @@
 import { t, tNodes } from '../i18n/index.ts'
 import { useMemo, useState } from 'react'
-import { nameLang, type Exercise } from '../lib/exercises.ts'
+import { exName, nameLang, type Exercise } from '../lib/exercises.ts'
 import { ExerciseThumb } from './ExerciseThumb.tsx'
 import { equipmentLabel, muscleLabel } from '../lib/labels.ts'
 import { alternativesFor } from '../lib/swap.ts'
@@ -47,14 +47,14 @@ export function SwapSheet({ current, excludeIds, onSelect }: Props) {
               n: alternatives.length,
             })}
         {' · '}
-        {tNodes('swap.insteadOf', { name: <span lang={nameLang(current)}>{current.name}</span> })}
+        {tNodes('swap.insteadOf', { name: <span lang={nameLang(current)}>{exName(current)}</span> })}
       </p>
       <div className="card" style={{ padding: '4px 14px' }}>
         {alternatives.map((e) => (
           <button key={e.id} className="exrow" onClick={() => onSelect(e)}>
             <ExerciseThumb ex={e} />
             <div className="grow">
-              <div className="exname" lang={nameLang(e)}>{e.name}</div>
+              <div className="exname" lang={nameLang(e)}>{exName(e)}</div>
               <div className="sub">{equipmentLabel(e.equipment)}</div>
             </div>
             <span className="exaction">{t('swap.select')}</span>

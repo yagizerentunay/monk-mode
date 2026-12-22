@@ -24,6 +24,10 @@ let systemLanguages: () => readonly string[] = () => {
 
 let setting: LanguageSetting = 'system'
 let current: Lang = resolveLanguage(setting)
+/** Egzersiz adlarının dili; undefined = arayüz dili (bkz. exerciseNameLang). */
+let exerciseNames: 'en' | undefined
+/** Dil ya da ad ayarı her değiştiğinde artar; kök bileşen buna abonedir. */
+let version = 0
 const listeners = new Set<() => void>()
 
 /** Ayarı ve cihaz dillerini somut dile çevirir: yalnız ilk (en çok tercih edilen) dile bakılır. */
@@ -37,7 +41,24 @@ function update(): void {
   if (typeof document !== 'undefined') document.documentElement.lang = next
   if (next === current) return
   current = next
+  notify()
+}
+
+function notify(): void {
+  version++
   for (const l of listeners) l()
+}
+
+/** Mağaza ayar değiştiğinde çağırır: 'en' ise egzersiz adları Türkçe arayüzde de İngilizce kalır. */
+export function setExerciseNames(value: 'en' | undefined): void {
+  if (value === exerciseNames) return
+  exerciseNames = value
+  notify()
+}
+
+/** Egzersiz adlarının gösterileceği dil: arayüz İngilizceyse her zaman İngilizce. */
+export function exerciseNameLang(): Lang {
+  return current === 'tr' && exerciseNames !== 'en' ? 'tr' : 'en'
 }
 
 /** Mağaza ayar değiştiğinde çağırır. */
@@ -90,9 +111,11 @@ function subscribe(l: () => void): () => void {
   return () => listeners.delete(l)
 }
 
-/** Dil değişince yeniden çizer. Kök bileşen (App) kullanır; alt ağaç onunla birlikte yeniden çizilir. */
+/** Dil ya da egzersiz adı ayarı değişince yeniden çizer. Kök bileşen (App) kullanır; alt ağaç onunla birlikte yeniden çizilir. */
 export function useLang(): Lang {
-  return useSyncExternalStore(subscribe, getLang, getLang)
+  const getVersion = () => version
+  useSyncExternalStore(subscribe, getVersion, getVersion)
+  return current
 }
 
 /** Dile abone `t`: dil değişince bileşeni yeniden çizer. */

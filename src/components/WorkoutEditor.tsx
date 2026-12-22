@@ -15,6 +15,7 @@ import { kmToMeters, metersToKm, setMeters } from '../lib/distance.ts'
 import { describeSets } from '../lib/intensity.ts'
 import { NOTE_MAX } from '../lib/notes.ts'
 import { kgToUnit, unitToKg } from '../lib/units.ts'
+import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { zeroWeightFlags } from '../lib/zeroWeight.ts'
 import type { Workout } from '../store/schema.ts'
@@ -62,7 +63,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: Props) {
       </label>
 
       {draft.entries.map((entry, ei) => {
-        const name = byId.get(entry.exId)?.name ?? entry.exId
+        const name = exNameOf(byId, entry.exId)
         const meta = describeSets(entry.sets)
         const zero = zeroWeightFlags(entry, byId.get(entry.exId)?.equipment)
         return (

@@ -3,7 +3,7 @@ import { MUSCLE_LABEL } from './muscles.ts'
 
 /**
  * Egzersiz verisindeki ekipman adları (exercises.json ile birebir) → arayüz dilinde gösterim.
- * Egzersiz adları İngilizce kaldığı için barbell/dumbbell/kettlebell yaygın kullanımla aynen bırakıldı.
+ * barbell/dumbbell/kettlebell salonda yaygın kullanıldığı için aynen bırakıldı.
  */
 export const EQUIPMENT_LABEL: Readonly<Record<string, string>> = labels({
   'body only': 'equipment.bodyOnly',

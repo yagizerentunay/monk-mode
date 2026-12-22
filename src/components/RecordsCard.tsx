@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.ts'
 import { useMemo, useState } from 'react'
 import { isRecentRecord, personalRecords, RECENT_RECORD_DAYS } from '../lib/records.ts'
+import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { useStore } from '../store/useStore.ts'
 import { BottomSheet } from './BottomSheet.tsx'
@@ -19,7 +20,7 @@ export function RecordsCard() {
   const records = useMemo(() => personalRecords(workouts), [workouts])
   if (records.length === 0) return null
 
-  const nameOf = (id: string) => byId.get(id)?.name ?? id
+  const nameOf = (id: string) => exNameOf(byId, id)
   const recentCount = records.filter((r) => isRecentRecord(r.d, today)).length
 
   return (

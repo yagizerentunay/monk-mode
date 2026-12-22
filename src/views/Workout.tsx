@@ -17,7 +17,7 @@ import { inDeloadWeek } from '../lib/block.ts'
 import { formatShortDay } from '../lib/calendar.ts'
 import { DAY_NAMES } from '../lib/dates.ts'
 import { formatDistanceSet, setMeters } from '../lib/distance.ts'
-import { isBodyOnly, isDistanceName, isTimedName, isUnilateralName, nameLang, thumbSource } from '../lib/exercises.ts'
+import { exNameOf, isBodyOnly, isDistanceName, isTimedName, isUnilateralName, nameLang, thumbSource } from '../lib/exercises.ts'
 import { ExerciseThumb } from '../components/ExerciseThumb.tsx'
 import { deloadRirText, deloadSetCount } from '../lib/deload.ts'
 import { describeSets, MAX_WARMUPS } from '../lib/intensity.ts'
@@ -161,7 +161,7 @@ export function Workout() {
     const entry = current?.entries[ei]
     const e1rm = entry ? liveRecord(finished, entry, si) : undefined
     if (!entry || e1rm === undefined) return
-    useToast.getState().show(t('workout.liveRecord', { name: byId.get(entry.exId)?.name ?? entry.exId, value: formatWeight(e1rm, unit), unit }))
+    useToast.getState().show(t('workout.liveRecord', { name: exNameOf(byId, entry.exId), value: formatWeight(e1rm, unit), unit }))
   }
   // Atılan antrenman geri alınınca (bkz. undoDelete.ts) dinlenme sayacı yeniden okunur.
   const [seenId, setSeenId] = useState(active?.id)
@@ -228,7 +228,7 @@ export function Workout() {
         </div>
         <RirSummary
           workout={workout}
-          describeEx={(exId) => ({ name: byId.get(exId)?.name ?? exId, lang: nameLang(byId.get(exId)) })}
+          describeEx={(exId) => ({ name: exNameOf(byId, exId), lang: nameLang(byId.get(exId)) })}
           skipped={rirSkipped}
           onApply={(entryIdx, rir) => {
             // Kaydedilmiş antrenman güncellenir (id/sıra/tarih aynı); özet de yeni halini gösterir.
@@ -287,7 +287,7 @@ export function Workout() {
     if (unfinished > 0 && !confirm(t('workout.finishConfirm', { sets: t('count.sets', { n: unfinished }) }))) return
     const prs = active.entries
       .filter((e) => isPR(workouts, { ...e, sets: e.sets.filter((x) => x.done) }))
-      .map((e) => ({ name: byId.get(e.exId)?.name ?? e.exId, lang: nameLang(byId.get(e.exId)) }))
+      .map((e) => ({ name: exNameOf(byId, e.exId), lang: nameLang(byId.get(e.exId)) }))
     const finished = finishWorkout()
     // Veri artık değerli: tarayıcıdan kalıcı depolama iste (bu tıklama kullanıcı jesti sayılır). Sonucu beklemeyiz.
     if (finished) void requestPersistOnce()
@@ -299,7 +299,7 @@ export function Workout() {
     setRirSkipped(false)
     // Bu antrenmanla ulaşılan hedefler işaretlenir; Analiz'deki kart aynı hedefi ikinci kez kutlamaz.
     const goals = finished
-      ? settleGoals().map((g) => ({ name: byId.get(g.exId)?.name ?? g.exId, lang: nameLang(byId.get(g.exId)), target: g.target }))
+      ? settleGoals().map((g) => ({ name: exNameOf(byId, g.exId), lang: nameLang(byId.get(g.exId)), target: g.target }))
       : []
     if (finished) setSummary({ workout: finished, prs, goals })
     else navigate('/')
@@ -345,7 +345,7 @@ export function Workout() {
                   {t('workout.exerciseOf', { i: String(ei + 1).padStart(2, '0'), n: String(active.entries.length).padStart(2, '0') })}
                   {groups[ei] && <> · {t('workout.superset')} {groupLetter(groups[ei].group)}{groups[ei].pos + 1}</>}
                 </div>
-                <div className="exname exhead" lang={nameLang(ex)}>{ex?.name ?? entry.exId}</div>
+                <div className="exname exhead" lang={nameLang(ex)}>{exNameOf(byId, entry.exId)}</div>
                 <div className="sub">
                   {lastTop
                     ? t('workout.previous', {
@@ -387,7 +387,7 @@ export function Workout() {
             {(noteOpen.has(ei) || !!entry.note) && (
               <input
                 className="input"
-                aria-label={t('workout.noteAria', { name: ex?.name ?? entry.exId })}
+                aria-label={t('workout.noteAria', { name: exNameOf(byId, entry.exId) })}
                 placeholder={t('workout.notePlaceholder')}
                 maxLength={NOTE_MAX}
                 value={entry.note ?? ''}
@@ -467,7 +467,7 @@ export function Workout() {
               )}
               <button
                 className="btn small"
-                aria-label={t('workout.moveUpAria', { name: ex?.name ?? entry.exId })}
+                aria-label={t('workout.moveUpAria', { name: exNameOf(byId, entry.exId) })}
                 disabled={ei === 0}
                 onClick={() => moveCard(ei, -1)}
               >
@@ -475,7 +475,7 @@ export function Workout() {
               </button>
               <button
                 className="btn small"
-                aria-label={t('workout.moveDownAria', { name: ex?.name ?? entry.exId })}
+                aria-label={t('workout.moveDownAria', { name: exNameOf(byId, entry.exId) })}
                 disabled={ei === active.entries.length - 1}
                 onClick={() => moveCard(ei, 1)}
               >

@@ -53,7 +53,7 @@ test('ana sayfa rutinin genelde ne kadar sürdüğünü gösterir, az geçmişte
 test('set tamamlanınca tahmini 1RM rekoru kırıldıysa bildirim çıkar', async ({ page }) => {
   await start(page, state([session(0, 6, sets(40))]))
   await page.getByRole('button', { name: 'Seti tamamla' }).first().click()
-  await expect(page.getByRole('status')).toContainText('Yeni rekor: Barbell Bench Press · tahmini 1RM 70 kg')
+  await expect(page.getByRole('status')).toContainText('Yeni rekor: Halterle Bench Press · tahmini 1RM 70 kg')
 })
 
 test('rekor kırılmadıysa ya da geçmiş yoksa bildirim çıkmaz', async ({ page }) => {

@@ -9,6 +9,7 @@ import { MAX_DROPS, MAX_ROUTINE_SETS, MAX_WARMUPS } from '../lib/intensity.ts'
 import { defaultExCfg } from '../lib/routineAdd.ts'
 import { duplicateRoutine } from '../lib/routineCopy.ts'
 import { groupLetter, moveExercise, removeExercise, supersetInfo } from '../lib/superset.ts'
+import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { DEFAULT_TIMED_SEC, MAX_TIMED_SEC, TIMED_STEP_SEC } from '../lib/timed.ts'
 import { DEFAULT_DISTANCE_M, DEFAULT_DISTANCE_SEC, DEFAULT_DISTANCE_SETS, formatDistance, formatLongClock, kmToMeters, metersToKm } from '../lib/distance.ts'
@@ -131,7 +132,7 @@ function RoutineEditForm({ id }: { id: string | undefined }) {
             <div className="grow">
               <div className="eyebrow muted">{t('routine.exerciseN', { n: String(i + 1).padStart(2, '0') })}</div>
               {groups[i] && <span className="badge on">{t('workout.superset')} {groupLetter(groups[i].group)}{groups[i].pos + 1}</span>}
-              <div className="exname">{byId.get(cfg.exId)?.name ?? cfg.exId}</div>
+              <div className="exname">{exNameOf(byId, cfg.exId)}</div>
             </div>
             <button className="btn small" aria-label={t('routine.up')} onClick={() => move(i, -1)}>↑</button>
             <button className="btn small" aria-label={t('routine.down')} onClick={() => move(i, 1)}>↓</button>

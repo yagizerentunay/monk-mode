@@ -5,7 +5,7 @@ import { formatDayTitle } from '../lib/calendar.ts'
 import { formatDistanceSet } from '../lib/distance.ts'
 import { formatSet } from '../lib/sets.ts'
 import { formatLoad, formatTimedLoad } from '../lib/load.ts'
-import { nameLang } from '../lib/exercises.ts'
+import { exNameOf, nameLang } from '../lib/exercises.ts'
 import { prExIds } from '../lib/summaryCard.ts'
 import { formatWeight } from '../lib/units.ts'
 import { useExercises } from '../lib/useExercises.ts'
@@ -37,7 +37,7 @@ export function WorkoutDetail({ workout, onClose, hideDate }: Props) {
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
   const canRepeat = !hasActive && routines.some((r) => r.id === workout.routineId)
-  const prs = useMemo(() => prExIds(workouts, workout).map((id) => ({ name: byId.get(id)?.name ?? id, lang: nameLang(byId.get(id)) })), [workouts, workout, byId])
+  const prs = useMemo(() => prExIds(workouts, workout).map((id) => ({ name: exNameOf(byId, id), lang: nameLang(byId.get(id)) })), [workouts, workout, byId])
 
   if (editing) {
     return (
@@ -63,7 +63,7 @@ export function WorkoutDetail({ workout, onClose, hideDate }: Props) {
         const zero = zeroWeightFlags(e, byId.get(e.exId)?.equipment)
         return (
           <div key={i}>
-            <div className="exname">{byId.get(e.exId)?.name ?? e.exId}</div>
+            <div className="exname">{exNameOf(byId, e.exId)}</div>
             <div className="sub">
               {e.sets.length === 0
                 ? t('card.noSets')

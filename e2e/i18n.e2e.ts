@@ -134,3 +134,35 @@ test('İngilizce tarama: ana sekmelerde görünen metinde Türkçe harf yok', as
   expect(steps.length).toBeGreaterThan(0)
   expect(steps.filter((s) => TURKISH.test(s))).toEqual([])
 })
+
+test('hareket adları: Türkçe arayüzde Türkçe, ayarla anında İngilizce olur ve kalır; arama iki dilde bulur', async ({ page }) => {
+  await seed(page, JSON.stringify(stateWithRoutine()))
+  await page.goto('./#/library')
+  const search = page.getByPlaceholder('Egzersiz ara…')
+  await search.fill('bench barbell')
+  await expect(page.locator('.exname', { hasText: /^Halterle Bench Press$/ })).toBeVisible()
+
+  await page.goto('./#/settings')
+  const names = page.getByRole('group', { name: 'Hareket adları' })
+  // Dar telefonda iki seçenek de kesilmeden sığar.
+  await page.setViewportSize({ width: 375, height: 760 })
+  expect(await names.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+  const english = names.getByRole('button', { name: 'İngilizce' })
+  await english.click()
+  await expect(english).toHaveAttribute('aria-pressed', 'true')
+  expect((await readState(page)).settings.exerciseNames).toBe('en')
+
+  await page.goto('./#/library')
+  await search.fill('halterle bench')
+  const row = page.locator('.exname', { hasText: /^Barbell Bench Press$/ })
+  await expect(row).toBeVisible()
+  await expect(row).toHaveAttribute('lang', 'en')
+  await page.reload()
+  await search.fill('halterle bench')
+  await row.click()
+  await expect(page.getByRole('dialog')).toContainText('Halterle Bench Press')
+
+  await page.goto('./#/settings')
+  await page.getByRole('button', { name: 'English', exact: true }).click()
+  await expect(page.getByText('Exercise names')).toHaveCount(0)
+})

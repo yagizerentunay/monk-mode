@@ -135,6 +135,7 @@ export function migrateWithReport(raw: unknown): MigrateResult {
       theme: settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : 'system',
       language: settings.language === 'tr' || settings.language === 'en' ? settings.language : 'system',
       deloadSnoozedUntil: positive(settings.deloadSnoozedUntil),
+      exerciseNames: settings.exerciseNames === 'en' ? 'en' : undefined,
     },
     ...records,
     muscleFix: migrateMuscleFix(raw.muscleFix, report),

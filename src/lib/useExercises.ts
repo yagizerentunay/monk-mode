@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.ts'
-import { buildCatalog, loadExercises, loadLegacyExercises, type Exercise } from './exercises.ts'
+import { exerciseNameLang } from '../i18n/index.ts'
+import { buildCatalog, loadExercises, loadLegacyExercises, sortByShownName, type Exercise } from './exercises.ts'
 
 export interface ExercisesResult {
   /** Seçilebilir egzersizler: kullanıcının özel egzersizleri + kütüphane. Arama, değiştirme ve öneriler bunu kullanır. */
@@ -57,6 +58,9 @@ export function useExercises({ legacy: forceLegacy = false }: Options = {}): Exe
     }
   }, [wantLegacy])
 
-  const { list, legacy, byId } = useMemo(() => buildCatalog(customEx, base, old, muscleFix), [customEx, base, old, muscleFix])
+  const names = exerciseNameLang()
+  // Dosya İngilizce ada göre sıralıdır; Türkçe adlar gösteriliyorsa liste de onlara göre sıralanır.
+  const library = useMemo(() => (names === 'tr' ? sortByShownName(base) : base), [base, names])
+  const { list, legacy, byId } = useMemo(() => buildCatalog(customEx, library, old, muscleFix), [customEx, library, old, muscleFix])
   return { list, legacy, byId, loading: baseLoading || (wantLegacy && legacyLoading), error }
 }

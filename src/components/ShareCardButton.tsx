@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.ts'
 import { useState } from 'react'
 import { shareSummaryCard, type CardName } from '../lib/summaryCard.ts'
+import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import type { Workout } from '../store/schema.ts'
 import { useStore } from '../store/useStore.ts'
@@ -23,7 +24,7 @@ export function ShareCardButton({ workout, prs, className = 'btn block' }: Props
     setBusy(true)
     setMessage(null)
     try {
-      const r = await shareSummaryCard(workout, { unit, prs, names: (id) => byId.get(id)?.name ?? id })
+      const r = await shareSummaryCard(workout, { unit, prs, names: (id) => exNameOf(byId, id) })
       if (r === 'downloaded') setMessage(t('shareCard.downloaded'))
     } catch {
       setMessage(t('shareCard.failed'))

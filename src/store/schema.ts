@@ -225,6 +225,8 @@ export interface Settings {
   theme: Theme
   /** Arayüz dili; varsayılan 'system' (cihaz dili `tr` ile başlıyorsa Türkçe, değilse İngilizce; bkz. i18n). */
   language: LanguageSetting
+  /** 'en' = egzersiz adları Türkçe arayüzde de İngilizce; yoksa arayüz dilinde (bkz. i18n exerciseNameLang). */
+  exerciseNames?: 'en'
 }
 
 export interface State {

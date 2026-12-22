@@ -19,7 +19,7 @@ test('CSP sayfada var ve uygulama gezilirken hiçbir ihlal olmuyor', async ({ pa
   // Egzersiz detayı (görsel ve talimatlar) ve antrenman ekranı.
   await page.goto('./#/library')
   await page.getByPlaceholder('Egzersiz ara…').fill('bench press')
-  await page.locator('.exname', { hasText: 'Barbell Bench Press' }).first().click()
+  await page.locator('.exname', { hasText: 'Halterle Bench Press' }).first().click()
   await expect(page.locator('ol li').first()).toBeVisible()
   await page.keyboard.press('Escape')
   await page.goto('./#/workout')

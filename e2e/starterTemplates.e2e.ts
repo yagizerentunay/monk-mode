@@ -26,10 +26,10 @@ test('içerik eklemeden önce görülür; Atlas hareketleri doğrudan kullanıl�
   await openTemplates(page)
   const fullBody = page.getByRole('dialog').locator('[data-template="full-body"]')
   await fullBody.getByText('İçeriği gör').click()
-  await expect(fullBody.getByText('Barbell Back Squat · 3 × 6–10')).toBeVisible()
-  await expect(fullBody.getByText('Forearm Plank · 3 × 20–60 sn').first()).toBeVisible()
+  await expect(fullBody.getByText('Halterle Sırt Squatı · 3 × 6–10')).toBeVisible()
+  await expect(fullBody.getByText('Ön Kol Plank · 3 × 20–60 sn').first()).toBeVisible()
   await expect(fullBody.getByText('Leg Press · 3 × 8–12')).toBeVisible()
-  await expect(fullBody.getByText('Incline Dumbbell Press · 3 × 8–12')).toBeVisible()
+  await expect(fullBody.getByText('Eğimli Sehpada Dambıl Press · 3 × 8–12')).toBeVisible()
 })
 
 test('Full Body eklenir: iki rutin, doğru ayarlar; geri al kaldırır; ikinci ekleme (2) adı alır', async ({ page }) => {
@@ -63,7 +63,7 @@ test('eklenen şablon rutini antrenmanda çalışır: ilk set tamamlanır, süre
   await page.getByRole('dialog').locator('[data-template="full-body"]').getByRole('button', { name: '2 rutini ekle' }).click()
   await page.goto('./#/workout')
   await page.getByRole('button', { name: /Full Body A/ }).click()
-  await expect(page.getByText('Barbell Back Squat').first()).toBeVisible()
-  await expect(page.getByText('Forearm Plank').first()).toBeVisible()
+  await expect(page.getByText('Halterle Sırt Squatı').first()).toBeVisible()
+  await expect(page.getByText('Ön Kol Plank').first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Seti tamamla' }).first()).toBeVisible()
 })

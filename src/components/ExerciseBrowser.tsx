@@ -1,6 +1,6 @@
 import { t } from '../i18n/index.ts'
 import { useMemo, useState } from 'react'
-import { facetValues, filterExercises, type Exercise } from '../lib/exercises.ts'
+import { exName, facetValues, filterExercises, nameLang, type Exercise } from '../lib/exercises.ts'
 import { ChipRow } from './ChipRow.tsx'
 import { ExerciseThumb } from './ExerciseThumb.tsx'
 import { equipmentLabel, muscleLabel } from '../lib/labels.ts'
@@ -65,7 +65,7 @@ export function ExerciseBrowser({ onSelect, actionLabel }: Props) {
           <button key={e.id} className="exrow" onClick={() => onSelect(e)}>
             <ExerciseThumb ex={e} />
             <div className="grow">
-              <div className="exname">{e.name}</div>
+              <div className="exname" lang={nameLang(e)}>{exName(e)}</div>
               <div className="sub">
                 {e.primaryMuscles.map(muscleLabel).join(', ')}
                 {e.equipment ? ` · ${equipmentLabel(e.equipment)}` : ''}

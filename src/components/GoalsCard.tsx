@@ -4,6 +4,7 @@ import { formatShortDay } from '../lib/calendar.ts'
 import { exerciseSummary } from '../lib/exerciseStats.ts'
 import { addDays, describeForecast, forecastGoal, goalHistory } from '../lib/goals.ts'
 import { formatWeight, kgToUnit, unitToKg } from '../lib/units.ts'
+import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { dayString, newId } from '../lib/workout.ts'
 import { isDay, MAX_GOAL_KG } from '../store/sanitize.ts'
@@ -26,7 +27,7 @@ export function GoalsCard() {
   const [today] = useState(() => new Date())
   const [editing, setEditing] = useState<StrengthGoal | null>(null)
 
-  const nameOf = (id: string) => byId.get(id)?.name ?? id
+  const nameOf = (id: string) => exNameOf(byId, id)
 
   // Tekrarlı (1RM'i olan) geçmişi olan egzersizler, en sık yapılandan başlayarak.
   const exIds = useMemo(() => {

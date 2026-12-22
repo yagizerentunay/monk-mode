@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { t } from '../i18n/index.ts'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { decodeRoutine, ShareError, type SharedRoutine } from '../lib/routineShare.ts'
+import { exName } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { newId } from '../lib/workout.ts'
 import type { ExCfg } from '../store/schema.ts'
@@ -56,7 +57,7 @@ export function ShareImport() {
   const rows = routine.ex.map((e) => {
     const known = byId.get(e.exId)
     const custom = known ? undefined : sharedCustom.get(e.exId)
-    return { cfg: e, name: known?.name ?? custom?.name ?? e.exId, status: known ? 'ok' : custom ? 'custom' : 'missing' } as const
+    return { cfg: e, name: known ? exName(known) : (custom?.name ?? e.exId), status: known ? 'ok' : custom ? 'custom' : 'missing' } as const
   })
   const usable = rows.filter((r) => r.status !== 'missing')
   const missing = rows.length - usable.length

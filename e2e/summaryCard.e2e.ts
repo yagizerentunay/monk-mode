@@ -68,7 +68,7 @@ test('geçmişteki antrenmanın detayından da kart paylaşılır', async ({ pag
   await page.goto('./#/stats')
   await page.locator('.exrow', { hasText: 'Üst Gövde' }).first().click()
   const sheet = page.getByRole('dialog')
-  await expect(sheet).toContainText('Pull-Up')
+  await expect(sheet).toContainText('Barfiks')
 
   const download = page.waitForEvent('download')
   await sheet.getByRole('button', { name: 'Paylaş' }).click()
