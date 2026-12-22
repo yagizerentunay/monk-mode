@@ -1,22 +1,18 @@
 import { t } from '../i18n/index.ts'
 import { useEffect, useMemo, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { backupStatus, SNOOZE_DAYS } from '../lib/backupReminder.ts'
 import { shareBackup } from '../store/downloadBackup.ts'
 import { backupToFolder, folderStatus } from '../store/folderBackup.ts'
-import { useStore } from '../store/useStore.ts'
+import { snapshot, useStore } from '../store/useStore.ts'
 
 /**
  * Ana sayfada, veri yedekten beri değişmiş ve süre dolmuşsa görünen hatırlatma. Veri yalnızca bu
  * tarayıcıda durduğu için yedeksiz tarayıcı verisi silinirse her şey kaybolur.
  */
 export function BackupReminder() {
-  const workouts = useStore((s) => s.workouts)
-  const routines = useStore((s) => s.routines)
-  const week = useStore((s) => s.week)
-  const bodyweight = useStore((s) => s.bodyweight)
-  const measurements = useStore((s) => s.measurements)
-  const customEx = useStore((s) => s.customEx)
-  const settings = useStore((s) => s.settings)
+  // Yedeğe giren bütün alanlar: biri eksik kalırsa parmak izi yedektekiyle hiç eşleşmez, hatırlatma hiç susmaz.
+  const data = useStore(useShallow(snapshot))
   const snoozeBackup = useStore((s) => s.snoozeBackup)
   const [now] = useState(() => Date.now())
   const [done, setDone] = useState(false)
@@ -28,8 +24,8 @@ export function BackupReminder() {
   }, [])
 
   const status = useMemo(
-    () => backupStatus({ workouts, routines, week, bodyweight, measurements, customEx, settings }, now),
-    [workouts, routines, week, bodyweight, measurements, customEx, settings, now],
+    () => backupStatus(data, now),
+    [data, now],
   )
 
   if (done) {
@@ -43,7 +39,7 @@ export function BackupReminder() {
         <b className="banner-title">⚠ {t('backup.remindTitle')}</b>
         <div className="sub">
           {status.never
-            ? t('backup.remindNever', { workouts: t('count.workouts', { n: workouts.length }) })
+            ? t('backup.remindNever', { workouts: t('count.workouts', { n: data.workouts.length }) })
             : t('backup.remindSince', { days: t('count.days', { n: status.days ?? 0 }) })}
         </div>
       </div>

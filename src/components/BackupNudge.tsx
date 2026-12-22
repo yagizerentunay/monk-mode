@@ -1,8 +1,9 @@
 import { t, labels } from '../i18n/index.ts'
 import { useMemo, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { backupStatus } from '../lib/backupReminder.ts'
 import { shareBackup, type SaveResult } from '../store/downloadBackup.ts'
-import { useStore } from '../store/useStore.ts'
+import { snapshot, useStore } from '../store/useStore.ts'
 
 const DONE_TEXT = labels<Exclude<SaveResult, 'cancelled'>>({
   shared: 'settings.backupSaved',
@@ -14,20 +15,15 @@ const DONE_TEXT = labels<Exclude<SaveResult, 'cancelled'>>({
  * aynı kural) tek dokunuşla dışa yedek. Antrenman yeni bittiği için veri en değerli anında yedeklenir.
  */
 export function BackupNudge() {
-  const workouts = useStore((s) => s.workouts)
-  const routines = useStore((s) => s.routines)
-  const week = useStore((s) => s.week)
-  const bodyweight = useStore((s) => s.bodyweight)
-  const measurements = useStore((s) => s.measurements)
-  const customEx = useStore((s) => s.customEx)
-  const settings = useStore((s) => s.settings)
+  // Yedeğe giren bütün alanlar: biri eksik kalırsa parmak izi yedektekiyle hiç eşleşmez, hatırlatma hiç susmaz.
+  const data = useStore(useShallow(snapshot))
   const [now] = useState(() => Date.now())
   const [result, setResult] = useState<SaveResult | null>(null)
   const [hidden, setHidden] = useState(false)
 
   const due = useMemo(
-    () => backupStatus({ workouts, routines, week, bodyweight, measurements, customEx, settings }, now).due,
-    [workouts, routines, week, bodyweight, measurements, customEx, settings, now],
+    () => backupStatus(data, now).due,
+    [data, now],
   )
 
   if (result && result !== 'cancelled') return <div className="card banner ok" role="status">✓ {DONE_TEXT[result]}</div>
@@ -38,7 +34,7 @@ export function BackupNudge() {
       <div>
         <b className="banner-title">{t('nudge.title')}</b>
         <div className="sub">
-          {t('nudge.body', { workouts: t('count.workouts', { n: workouts.length }) })}
+          {t('nudge.body', { workouts: t('count.workouts', { n: data.workouts.length }) })}
         </div>
       </div>
       <div className="row">
