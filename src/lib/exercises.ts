@@ -227,18 +227,28 @@ function fold(s: string): string {
     .replace(/ı/g, 'i')
 }
 
+/** Aranan metin: büyük/küçük harf, aksan ve tire farkı kalkar. */
+export function foldText(s: string): string {
+  return fold(s).replace(/-/g, ' ')
+}
+
+/** Arama kutusundaki kelimeler, `foldText` ile aynı biçimde. */
+export function searchWords(query: string): string[] {
+  return foldText(query).split(/\s+/).filter(Boolean)
+}
+
 /**
  * Arama metni: iki dildeki ad, diğer adlar, birincil kas ve ekipman etiketi. Ayar ne olursa olsun iki dilde de
  * aranır. Tireli adlar boşlukla da bulunur ("pull up" → "Pull-Up").
  */
 function searchText(e: Exercise): string {
   const parts = [e.name, e.nameTr ?? '', ...(e.aliases ?? []), ...e.primaryMuscles.map(muscleLabel), e.equipment ? equipmentLabel(e.equipment) : '']
-  return fold(parts.join(' | ')).replace(/-/g, ' ')
+  return foldText(parts.join(' | '))
 }
 
 export function filterExercises(list: Exercise[], f: ExerciseFilter): Exercise[] {
   // Her kelime bir yerde geçmeli, sıra önemsiz: "press bench" ve "göğüs dambıl" da sonuç verir.
-  const words = fold(f.query).replace(/-/g, ' ').split(/\s+/).filter(Boolean)
+  const words = searchWords(f.query)
   const matches = (e: Exercise): boolean => {
     const text = searchText(e)
     return words.every((w) => text.includes(w))

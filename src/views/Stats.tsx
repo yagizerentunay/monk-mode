@@ -1,5 +1,6 @@
 import { t } from '../i18n/index.ts'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { BodyweightCard } from '../components/BodyweightCard.tsx'
 import { BottomSheet } from '../components/BottomSheet.tsx'
 import { LineChart } from '../components/LineChart.tsx'
@@ -10,16 +11,20 @@ import { MuscleCard } from '../components/MuscleCard.tsx'
 import { RecordsCard } from '../components/RecordsCard.tsx'
 import { WeeklyTrendCard } from '../components/WeeklyTrendCard.tsx'
 import { WorkoutDetail } from '../components/WorkoutDetail.tsx'
-import { formatAxisDay, formatShortDay } from '../lib/calendar.ts'
+import { WorkoutRow } from '../components/WorkoutRow.tsx'
+import { formatAxisDay } from '../lib/calendar.ts'
 import { formatLongClock } from '../lib/distance.ts'
 import { goalFor } from '../lib/goals.ts'
 import { formatDecimal, formatWeight, kgToUnit } from '../lib/units.ts'
 import { exNameOf } from '../lib/exercises.ts'
 import { useExercises } from '../lib/useExercises.ts'
-import { doneSetCount, exerciseHistory, hasVolume, workoutVolume } from '../lib/workout.ts'
+import { exerciseHistory } from '../lib/workout.ts'
 import { useStore } from '../store/useStore.ts'
 
 type Metric = 'e1rm' | 'topW'
+
+/** Analiz'deki kısa liste; tamamı ve arama Geriye bakış ekranında. */
+const RECENT_WORKOUTS = 5
 
 /** 2,5 gibi: ondalık ayracı dile göre (Türkçede virgül). */
 function fmtNum(n: number): string {
@@ -62,7 +67,7 @@ export function Stats() {
   // Hedef çizgisi yalnız tahmini 1RM grafiğinde: en ağır set başka bir ölçüdür.
   const goal = selected && !timedSel && !distSel && metric === 'e1rm' ? goalFor(goals, selected) : undefined
   const open = workouts.find((w) => w.id === openId) ?? null
-  const recent = [...workouts].reverse().slice(0, 30)
+  const recent = [...workouts].reverse().slice(0, RECENT_WORKOUTS)
 
   const metricLabel = distSel
     ? t('stats.metric.distance')
@@ -83,6 +88,16 @@ export function Stats() {
         <div className="eyebrow">{t('stats.eyebrow')}</div>
         <h1 className="display">{t('stats.titleA')}<span className="hl">{t('stats.titleB')}</span></h1>
       </header>
+
+      {workouts.length > 0 && (
+        <Link to="/stats/history" className="card tap row between">
+          <span>
+            <span className="exname">{t('stats.lookBack')}</span>
+            <span className="sub lookbacksub">{t('stats.lookBackSub')}</span>
+          </span>
+          <span className="chev" aria-hidden="true">›</span>
+        </Link>
+      )}
 
       <div className="card stack">
         <div>
@@ -151,15 +166,8 @@ export function Stats() {
           <h2 style={{ margin: 0 }}>{t('stats.recent')}</h2>
         </div>
         {recent.length === 0 && <p className="sub" style={{ margin: 0 }}>{t('stats.noWorkouts')}</p>}
-        {recent.map((w) => (
-          <button key={w.id} className="exrow" onClick={() => setOpenId(w.id)}>
-            <div className="grow">
-              <div className="exname">{w.name}</div>
-              <div className="sub">{formatShortDay(w.d)} · {t('count.sets', { n: doneSetCount(w).done })}</div>
-            </div>
-            {hasVolume(w) && <span className="sub">{formatWeight(workoutVolume(w), unit)} {unit}</span>}
-          </button>
-        ))}
+        {recent.map((w) => <WorkoutRow key={w.id} workout={w} onOpen={setOpenId} />)}
+        {workouts.length > 0 && <Link to="/stats/history?tab=all" className="btn block">{t('stats.allHistory')}</Link>}
       </div>
 
       <BottomSheet open={!!open} onClose={() => setOpenId(null)} title={open?.name}>

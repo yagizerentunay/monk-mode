@@ -105,3 +105,14 @@
 .goal-forecast { font-size: 13px; color: var(--muted); }
 .goal-forecast.goal-ahead, .goal-forecast.goal-onTime, .goal-forecast.goal-reached { color: var(--ok); }
 .goal-forecast.goal-behind { color: var(--accent); }
+
+/* Geriye bakış */
+.lookbacksub { display: block; }
+.backlink { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+.recaptitle { flex: 1; min-width: 0; text-align: center; }
+.recaptitle h2 { margin: 0; }
+.recapgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; }
+.recapgrid > div { padding: 10px 12px; border-radius: 10px; background: var(--card-2); min-width: 0; }
+.recapgrid dd { margin: 4px 0 0; display: grid; gap: 4px; }
+.recapgrid .bignum { font-size: 28px; }
+.histmatch { overflow-wrap: anywhere; }

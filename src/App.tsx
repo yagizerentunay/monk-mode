@@ -18,6 +18,7 @@ import { Workout } from './views/Workout.tsx'
 const Plan = lazy(() => import('./views/Plan.tsx').then((m) => ({ default: m.Plan })))
 const RoutineEdit = lazy(() => import('./views/RoutineEdit.tsx').then((m) => ({ default: m.RoutineEdit })))
 const Stats = lazy(() => import('./views/Stats.tsx').then((m) => ({ default: m.Stats })))
+const LookBack = lazy(() => import('./views/LookBack.tsx').then((m) => ({ default: m.LookBack })))
 const Library = lazy(() => import('./views/Library.tsx').then((m) => ({ default: m.Library })))
 const Settings = lazy(() => import('./views/Settings.tsx').then((m) => ({ default: m.Settings })))
 const ShareImport = lazy(() => import('./views/ShareImport.tsx').then((m) => ({ default: m.ShareImport })))
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="/plan/r/:id" element={<RoutineEdit />} />
               <Route path="/workout" element={<Workout />} />
               <Route path="/stats" element={<Stats />} />
+              <Route path="/stats/history" element={<LookBack />} />
               <Route path="/library" element={<Library />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/share/:payload" element={<ShareImport />} />
