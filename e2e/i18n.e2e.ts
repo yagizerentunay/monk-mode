@@ -115,6 +115,8 @@ test('İngilizce tarama: ana sekmelerde görünen metinde Türkçe harf yok', as
   await check('/', () => expect(page.getByText("Today's workout").or(page.getByText('Rest day'))).toBeVisible())
   await check('/plan', () => expect(page.getByText('Weekly plan')).toBeVisible())
   await check('/stats', () => expect(page.getByText('Personal records')).toBeVisible())
+  await check('/stats/history', () => expect(page.getByText('Working sets')).toBeVisible())
+  await check('/stats/history?tab=all', () => expect(page.getByPlaceholder('Search exercise, date or note…')).toBeVisible())
   await check('/library', () => expect(page.getByPlaceholder('Search exercises…')).toBeVisible())
   await check('/settings', () => expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings'))
 

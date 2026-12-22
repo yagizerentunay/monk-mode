@@ -12,7 +12,7 @@ test('CSP sayfada var ve uygulama gezilirken hiçbir ihlal olmuyor', async ({ pa
   expect(csp).toContain("script-src 'self'")
   expect(csp).toContain("object-src 'none'")
 
-  for (const hash of ['#/', '#/plan', '#/stats', '#/library', '#/settings']) {
+  for (const hash of ['#/', '#/plan', '#/stats', '#/stats/history', '#/library', '#/settings']) {
     await page.goto('./' + hash)
     await page.locator('main.app').filter({ hasText: /./ }).first().waitFor()
   }

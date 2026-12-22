@@ -91,6 +91,8 @@ for (const scheme of ['dark', 'light'] as const) {
       ['Plan', '#/plan'],
       ['Rutin düzenleyici', '#/plan/r/r1'],
       ['Analiz', '#/stats'],
+      ['Geriye bakış', '#/stats/history'],
+      ['Tüm antrenmanlar', '#/stats/history?tab=all'],
       ['Kütüphane', '#/library'],
       ['Ayarlar', '#/settings'],
     ] as const) {
