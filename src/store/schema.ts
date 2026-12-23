@@ -1,5 +1,6 @@
 import type { LanguageSetting } from '../i18n/index.ts'
 import type { MuscleFix } from '../lib/muscleFix.ts'
+import type { LoadSteps } from '../lib/loadStep.ts'
 import type { MuscleTargets } from '../lib/muscles.ts'
 import { DEFAULT_KITS, type PlateKit } from '../lib/plates.ts'
 import type { Unit } from '../lib/units.ts'
@@ -227,6 +228,8 @@ export interface Settings {
   language: LanguageSetting
   /** 'en' = egzersiz adları Türkçe arayüzde de İngilizce; yoksa arayüz dilinde (bkz. i18n exerciseNameLang). */
   exerciseNames?: 'en'
+  /** Ekipman grubu → ağırlık adımı (kg); yoksa birimin varsayılanı (bkz. lib/loadStep.ts). */
+  loadSteps?: LoadSteps
 }
 
 export interface State {

@@ -14,11 +14,15 @@ const workOf = (e: WorkoutEntry): SetEntry[] => e.sets.filter((s) => !s.warmup &
 /** Tekrar aralığının alt sınırıyla üst sınırı arasındaki varsayılan fark (8–12 gibi). */
 const REP_SPAN = 4
 
+/** Egzersizin ekipmanına göre ağırlık adımı (kg, bkz. lib/loadStep.ts). */
+export type IncFor = (exId: string) => number
+
 /**
  * Seanstaki egzersizden rutin planı. Hedefler tamamlanan çalışma setlerinden gelir (en ağır ağırlık, en düşük
- * tekrar). `base`, yerine geçtiği egzersizin planıdır: tür aynıysa tekrar aralığı ve ilerleme ayarı ondan kalır.
+ * tekrar). `base`, yerine geçtiği egzersizin planıdır: tür aynıysa tekrar aralığı ve ilerleme ayarı ondan kalır;
+ * artış adımı yeni egzersizin ekipmanına göre değişir.
  */
-function cfgFromEntry(e: WorkoutEntry, base?: ExCfg): ExCfg {
+function cfgFromEntry(e: WorkoutEntry, base?: ExCfg, incFor?: IncFor): ExCfg {
   const done = workOf(e).filter((s) => s.done)
   const work = done.length > 0 ? done : workOf(e)
   const sets = Math.min(MAX_SETS, Math.max(1, work.length))
@@ -34,10 +38,10 @@ function cfgFromEntry(e: WorkoutEntry, base?: ExCfg): ExCfg {
   const high = Math.max(low, ...work.map((s) => s.r))
   const plan =
     base && !base.distance && !!base.timed === !!e.timed
-      ? { reps: base.reps, repsMax: base.repsMax, prog: base.prog, inc: base.inc }
+      ? { reps: base.reps, repsMax: base.repsMax, prog: base.prog, inc: incFor && base.inc > 0 && base.exId !== e.exId ? incFor(e.exId) : base.inc }
       : e.timed
         ? { reps: low, repsMax: high, prog: 'double' as const, inc: 0 }
-        : { reps: low, repsMax: Math.max(high, low + REP_SPAN), prog: 'double' as const, inc: 2.5 }
+        : { reps: low, repsMax: Math.max(high, low + REP_SPAN), prog: 'double' as const, inc: incFor?.(e.exId) ?? 2.5 }
   const warmups = Math.min(MAX_WARMUPS, e.sets.filter((s) => s.warmup).length)
   // Rutinde dropset yalnız son setin ardındadır; aradaki setlere eklenenler sayılmaz.
   let drops = 0
@@ -65,8 +69,8 @@ function withoutLeadingLink(ex: ExCfg[]): ExCfg[] {
 }
 
 /** Kaydedilmiş antrenmandan yeni rutin. Setsiz (yalnız notlu) egzersizler girmez; hiç egzersiz kalmıyorsa null. */
-export function routineFromWorkout(workout: Workout, id: string, name: string): Routine | null {
-  const ex = workout.entries.filter(hasCompletedWork).map((e) => cfgFromEntry(e))
+export function routineFromWorkout(workout: Workout, id: string, name: string, incFor?: IncFor): Routine | null {
+  const ex = workout.entries.filter(hasCompletedWork).map((e) => cfgFromEntry(e, undefined, incFor))
   return ex.length > 0 ? { id, name, ex: withoutLeadingLink(ex) } : null
 }
 
@@ -89,7 +93,7 @@ export type RoutineChange =
  * Rutinde olup seansta hiç bulunmayan egzersiz "Değiştir" ile gitmiştir; seansa yabancı egzersizlerle sırayla
  * eşlenir. `keepSets`: planlı deload haftasında set azaltmak beklenir, set sayısı farkı sayılmaz.
  */
-export function diffRoutine(routine: Routine, session: Workout, keepSets = false): { routine: Routine; changes: RoutineChange[] } | null {
+export function diffRoutine(routine: Routine, session: Workout, keepSets = false, incFor?: IncFor): { routine: Routine; changes: RoutineChange[] } | null {
   const left = routine.ex.map((cfg, at) => ({ cfg, at }))
   const matched = session.entries.map((e) => {
     const i = left.findIndex((x) => x.cfg.exId === e.exId)
@@ -105,14 +109,14 @@ export function diffRoutine(routine: Routine, session: Workout, keepSets = false
       const replaced = left.shift()
       if (hasCompletedWork(e)) {
         changes.push(replaced ? { kind: 'swap', from: replaced.cfg.exId, to: e.exId } : { kind: 'add', exId: e.exId })
-        rows.push({ cfg: cfgFromEntry(e, replaced?.cfg), at: replaced?.at })
+        rows.push({ cfg: cfgFromEntry(e, replaced?.cfg, incFor), at: replaced?.at })
       } else if (replaced) rows.push(replaced)
       return
     }
     const { cfg, at } = origin
     if (hasCompletedWork(e) && (!!cfg.distance !== !!e.distance || (!cfg.distance && !!cfg.timed !== !!e.timed))) {
       changes.push({ kind: 'mode', exId: e.exId })
-      rows.push({ cfg: cfgFromEntry(e), at })
+      rows.push({ cfg: cfgFromEntry(e, undefined, incFor), at })
       return
     }
     let next = cfg
