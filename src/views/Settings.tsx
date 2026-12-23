@@ -6,6 +6,7 @@ import { DiagnosticsCard } from '../components/DiagnosticsCard.tsx'
 import { FolderBackupCard } from '../components/FolderBackupCard.tsx'
 import { ImportCard } from '../components/ImportCard.tsx'
 import { TransferCard } from '../components/TransferCard.tsx'
+import { LoadStepsCard } from '../components/LoadStepsCard.tsx'
 import { MuscleTargetsCard } from '../components/MuscleTargetsCard.tsx'
 import { NumberField } from '../components/NumberField.tsx'
 import { ProgressionRuleCard } from '../components/ProgressionRuleCard.tsx'
@@ -278,6 +279,7 @@ export function Settings() {
         </ChipRow>
       </div>
 
+      <LoadStepsCard />
       <ProgressionRuleCard />
       <MuscleTargetsCard />
 

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { setExerciseNames, setLanguageSetting } from '../i18n/index.ts'
 import { insertWorkout } from '../lib/backdate.ts'
-import { addPastBlock, closeBlock, editBlock, newBlock, planDeloadThisWeek } from '../lib/block.ts'
+import { addPastBlock, closeBlock, deloadDays, editBlock, newBlock, planDeloadThisWeek } from '../lib/block.ts'
 import { fingerprint, SNOOZE_DAYS } from '../lib/backupReminder.ts'
 import { bodyweightOn } from '../lib/load.ts'
 import { dropSet, MAX_DROPS, MAX_WARMUPS, retargetWarmups, warmupSet } from '../lib/intensity.ts'
@@ -107,7 +107,7 @@ export interface Actions {
    * `timed`: yeni egzersiz süreli mi; verilmezse egzersizin son seansına bakılır (süreliyse süreli).
    * `distance`: yeni egzersiz mesafe egzersizi mi; verilmezse yine son seansına bakılır.
    */
-  swapExercise(entry: number, exId: string, side?: boolean, bw?: boolean, timed?: boolean, distance?: boolean): void
+  swapExercise(entry: number, exId: string, side?: boolean, bw?: boolean, timed?: boolean, distance?: boolean, inc?: number): void
   /** Aktif antrenmandaki egzersizi bir adım yukarı/aşağı taşır (bkz. moveEntryAt); rutin değişmez. */
   moveEntry(entry: number, dir: -1 | 1): void
   finishWorkout(): Workout | null
@@ -223,7 +223,7 @@ export const useStore = create<Store>((set, get) => ({
     const s = get()
     const routine = s.routines.find((r) => r.id === routineId)
     if (!routine || s.active) return
-    set(() => ({ active: buildWorkout(routine, s.workouts, Date.now(), s.bodyweight, s.settings.progressionRule) }))
+    set(() => ({ active: buildWorkout(routine, s.workouts, Date.now(), s.bodyweight, { rule: s.settings.progressionRule, isDeload: deloadDays(s) }) }))
   },
 
   startFreeWorkout: () => {
@@ -384,7 +384,7 @@ export const useStore = create<Store>((set, get) => ({
       ],
     })),
 
-  swapExercise: (entry, exId, side = false, bw = false, timed, distance) =>
+  swapExercise: (entry, exId, side = false, bw = false, timed, distance, inc) =>
     set((s) => {
       const e = s.active?.entries[entry]
       if (!s.active || !e || e.exId === exId) return {}
@@ -394,6 +394,9 @@ export const useStore = create<Store>((set, get) => ({
         distance: distance ?? (!timed && !!lastEntryFor(s.workouts, exId)?.distance),
         bwKg: bw ? bodyweightOn(s.bodyweight, s.active.d) : undefined,
         rule: s.settings.progressionRule,
+        isDeload: deloadDays(s),
+        day: s.active.d,
+        inc,
       })
       if (!swapped) return {}
       return { active: { ...s.active, entries: s.active.entries.map((x, i) => (i === entry ? swapped : x)) } }

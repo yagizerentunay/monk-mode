@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { t } from '../i18n/index.ts'
 import { exNameOf } from '../lib/exercises.ts'
+import { stepFor } from '../lib/loadStep.ts'
 import { routineFromWorkout, type RoutineChange } from '../lib/sessionRoutine.ts'
 import { uniqueName } from '../lib/starterTemplates.ts'
 import { useExercises } from '../lib/useExercises.ts'
@@ -66,13 +67,14 @@ export function SaveAsRoutine({ workout }: { workout: Workout }) {
   const linked = useStore((s) => s.routines.some((r) => r.id === s.workouts.find((w) => w.id === workout.id)?.routineId))
   const [name, setName] = useState(workout.routineId || workout.name !== freeWorkoutName() ? workout.name : '')
   const [open, setOpen] = useState(false)
+  const { byId } = useExercises()
   if (linked || !routineFromWorkout(workout, '', '')) return null
   if (!open) return <button className="btn block" onClick={() => setOpen(true)}>{t('sessionRoutine.saveAs')}</button>
 
   const save = () => {
-    const { routines, saveRoutine } = useStore.getState()
+    const { routines, saveRoutine, settings } = useStore.getState()
     const wanted = name.trim() || t('routine.fallbackName')
-    const routine = routineFromWorkout(workout, newId(), uniqueName(wanted, new Set(routines.map((r) => r.name))))
+    const routine = routineFromWorkout(workout, newId(), uniqueName(wanted, new Set(routines.map((r) => r.name))), (id) => stepFor(byId.get(id)?.equipment, settings))
     if (!routine) return
     const link = (routineId: string | undefined) => {
       const { workouts, updateWorkout } = useStore.getState()

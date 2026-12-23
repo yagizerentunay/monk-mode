@@ -6,6 +6,7 @@ import { ExerciseBrowser } from '../components/ExerciseBrowser.tsx'
 import { NumberField } from '../components/NumberField.tsx'
 import { ShareRoutine } from '../components/ShareRoutine.tsx'
 import { MAX_DROPS, MAX_ROUTINE_SETS, MAX_WARMUPS } from '../lib/intensity.ts'
+import { stepFor } from '../lib/loadStep.ts'
 import { defaultExCfg } from '../lib/routineAdd.ts'
 import { duplicateRoutine } from '../lib/routineCopy.ts'
 import { groupLetter, moveExercise, removeExercise, supersetInfo } from '../lib/superset.ts'
@@ -79,7 +80,8 @@ export function RoutineEdit() {
 function RoutineEditForm({ id }: { id: string | undefined }) {
   const navigate = useNavigate()
   const routines = useStore((s) => s.routines)
-  const unit = useStore((s) => s.settings.unit)
+  const settings = useStore((s) => s.settings)
+  const { unit } = settings
   const defaultRest = useStore((s) => s.settings.restSec)
   const saveRoutine = useStore((s) => s.saveRoutine)
   const { byId } = useExercises()
@@ -220,7 +222,7 @@ function RoutineEditForm({ id }: { id: string | undefined }) {
                         bw: undefined,
                         timed: undefined,
                       }
-                    : { distance: undefined, meters: undefined, sets: 3, reps: 8, repsMax: 12, prog: 'double', inc: 2.5 },
+                    : { distance: undefined, meters: undefined, sets: 3, reps: 8, repsMax: 12, prog: 'double', inc: stepFor(byId.get(cfg.exId)?.equipment, settings) },
                 )
               }
             />
@@ -424,7 +426,7 @@ function RoutineEditForm({ id }: { id: string | undefined }) {
           onSelect={(ex) => {
             setDraft((d) => ({
               ...d,
-              ex: [...d.ex, defaultExCfg(ex)],
+              ex: [...d.ex, defaultExCfg(ex, stepFor(ex.equipment, settings))],
             }))
             setPicking(false)
           }}

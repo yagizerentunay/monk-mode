@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { defaultState } from './schema.ts'
 import { fingerprint } from '../lib/backupReminder.ts'
-import { doneSetCount } from '../lib/workout.ts'
+import { dayString, doneSetCount } from '../lib/workout.ts'
 import { snapshot, useStore } from './useStore.ts'
 
 const routine = {
@@ -479,15 +479,17 @@ describe('kaydedilmiş antrenmanı güncelleme', () => {
   })
 
   it('düzeltme sonraki seansın ilerleme önerisini değiştirir (türetilmiş veri)', () => {
+    // Yakın tarih: uzun ara kuralı (bkz. lib/progression.ts) devreye girmesin.
+    const day = dayString(new Date(Date.now() - 3 * 86_400_000))
     const s = useStore.getState()
     s.setSettings({ progressionRule: 'fast' })
     s.saveRoutine({ ...routine, ex: [{ ...routine.ex[0], reps: 5, prog: 'linear' as const, inc: 2.5 }] })
-    s.importWorkouts([{ ...mk('a', '2026-10-01', 60), routineId: 'r1', entries: [{ exId: 'bench', sets: [{ w: 60, r: 5, done: true }, { w: 60, r: 5, done: true }] }] }], [])
+    s.importWorkouts([{ ...mk('a', day, 60), routineId: 'r1', entries: [{ exId: 'bench', sets: [{ w: 60, r: 5, done: true }, { w: 60, r: 5, done: true }] }] }], [])
     useStore.getState().startWorkout('r1')
     expect(useStore.getState().active!.entries[0].sets[0].w).toBe(62.5)
     useStore.getState().discardWorkout()
     // Yanlış girilmiş 60 kg gerçekte 40 kg'mış: düzeltince öneri de değişir.
-    useStore.getState().updateWorkout({ ...mk('a', '2026-10-01', 40), routineId: 'r1', entries: [{ exId: 'bench', sets: [{ w: 40, r: 5, done: true }, { w: 40, r: 5, done: true }] }] })
+    useStore.getState().updateWorkout({ ...mk('a', day, 40), routineId: 'r1', entries: [{ exId: 'bench', sets: [{ w: 40, r: 5, done: true }, { w: 40, r: 5, done: true }] }] })
     useStore.getState().startWorkout('r1')
     expect(useStore.getState().active!.entries[0].sets[0].w).toBe(42.5)
   })

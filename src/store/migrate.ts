@@ -1,3 +1,4 @@
+import { cleanLoadSteps } from '../lib/loadStep.ts'
 import { normalizeMuscleFix } from '../lib/muscleFix.ts'
 import { cleanTarget, MUSCLES, type MuscleTargets } from '../lib/muscles.ts'
 import { DEFAULT_KITS, type PlateKit } from '../lib/plates.ts'
@@ -136,6 +137,7 @@ export function migrateWithReport(raw: unknown): MigrateResult {
       language: settings.language === 'tr' || settings.language === 'en' ? settings.language : 'system',
       deloadSnoozedUntil: positive(settings.deloadSnoozedUntil),
       exerciseNames: settings.exerciseNames === 'en' ? 'en' : undefined,
+      loadSteps: cleanLoadSteps(settings.loadSteps),
     },
     ...records,
     muscleFix: migrateMuscleFix(raw.muscleFix, report),

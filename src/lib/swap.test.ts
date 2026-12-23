@@ -69,7 +69,7 @@ const entry = (over: Partial<WorkoutEntry> = {}): WorkoutEntry => ({
 const history = (exId: string, w: number, r: number, doneAll = true): Workout[] => [
   {
     id: 'h',
-    d: '2026-01-01',
+    d: '2026-10-01',
     start: 1,
     name: 'x',
     entries: [{ exId, sets: [{ w, r, done: doneAll }, { w, r, done: doneAll }] }],
@@ -101,12 +101,12 @@ describe('swapEntry', () => {
   })
 
   it('temkinli kuralda tek başarılı seans ağırlığı artırmaz (RIR de girilmemiş)', () => {
-    const out = swapEntry(entry(), 'db', false, history('db', 30, 5, true))!
+    const out = swapEntry(entry(), 'db', false, history('db', 30, 5, true), { day: '2026-10-08' })!
     expect(out.sets.filter((s) => !s.warmup && !s.drop).every((s) => s.w === 30)).toBe(true)
   })
 
   it('yeni egzersizin geçmişinden hedef çıkarır; ısınma ve drop yeniden hesaplanır', () => {
-    const out = swapEntry(entry(), 'db', false, history('db', 30, 5, true), { rule: 'fast' })!
+    const out = swapEntry(entry(), 'db', false, history('db', 30, 5, true), { rule: 'fast', day: '2026-10-08' })!
     const work = out.sets.filter((s) => !s.warmup && !s.drop)
     expect(work).toHaveLength(2)
     // tüm setler hedef tekrara ulaştı → ağırlık artar
@@ -114,6 +114,12 @@ describe('swapEntry', () => {
     expect(out.sets[0]).toMatchObject({ warmup: true, w: 13 })
     expect(out.sets[3]).toMatchObject({ drop: true, w: 25 })
     expect(out.sets.every((s) => !s.done)).toBe(true)
+  })
+
+  it('ağırlık yeni ekipmanın adımıyla artar; uzun aradan sonra düşer', () => {
+    const w = (day: string) => swapEntry(entry(), 'db', false, history('db', 30, 5, true), { rule: 'fast', inc: 2, day })!.sets[1].w
+    expect(w('2026-10-08')).toBe(32)
+    expect(w('2026-11-05')).toBe(26)
   })
 
   it('tek taraflılığı side ile belirler ve setleri tutarlı tutar', () => {

@@ -14,12 +14,13 @@ import { RoutineDiffCard, SaveAsRoutine } from '../components/SessionRoutine.tsx
 import { ShareCardButton } from '../components/ShareCardButton.tsx'
 import { SwapSheet } from '../components/SwapSheet.tsx'
 import { WorkoutClock } from '../components/WorkoutClock.tsx'
-import { inDeloadWeek } from '../lib/block.ts'
+import { deloadDays, inDeloadWeek } from '../lib/block.ts'
 import { formatShortDay } from '../lib/calendar.ts'
 import { DAY_NAMES } from '../lib/dates.ts'
 import { formatDistanceSet, setMeters } from '../lib/distance.ts'
 import { exNameOf, isBodyOnly, isDistanceName, isTimedName, isUnilateralName, nameLang, thumbSource } from '../lib/exercises.ts'
 import { ExerciseThumb } from '../components/ExerciseThumb.tsx'
+import { stepFor } from '../lib/loadStep.ts'
 import { deloadRirText, deloadSetCount } from '../lib/deload.ts'
 import { describeSets, MAX_WARMUPS } from '../lib/intensity.ts'
 import { formatLoadWithUnit, formatTimedLoad } from '../lib/load.ts'
@@ -29,7 +30,7 @@ import { snapshotNow } from '../store/autoSnapshot.ts'
 import { autoFolderBackup } from '../store/folderBackup.ts'
 import { discardActiveWithUndo } from '../store/undoDelete.ts'
 import { plateTargets } from '../lib/plates.ts'
-import { nextPrescription, prescriptionHint } from '../lib/progression.ts'
+import { prescriptionHint } from '../lib/progression.ts'
 import { liveRecord } from '../lib/livePr.ts'
 import { loadRest, saveRest } from '../lib/restState.ts'
 import { applyRirToEntry, previousRir } from '../lib/rir.ts'
@@ -43,7 +44,7 @@ import { formatWeight } from '../lib/units.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import { useWakeLock } from '../lib/useWakeLock.ts'
 import { zeroWeightFlags } from '../lib/zeroWeight.ts'
-import { dayString, doneSetCount, hasVolume, isPR, lastEntryFor, lastTwoEntriesFor, partialSetCount, workoutVolume } from '../lib/workout.ts'
+import { dayString, doneSetCount, hasVolume, isPR, lastEntryFor, partialSetCount, planFromHistory, workoutVolume } from '../lib/workout.ts'
 import type { Workout as WorkoutT } from '../store/schema.ts'
 import { useToast } from '../store/toast.ts'
 import { useStore } from '../store/useStore.ts'
@@ -195,6 +196,7 @@ export function Workout() {
   const routines = useStore((s) => s.routines)
   const rule = useStore((s) => s.settings.progressionRule)
   const routineId = active?.routineId
+  const day = active?.d ?? ''
   const exIds = active?.entries.map((e) => e.exId).join('|') ?? ''
   /**
    * Egzersiz başına ağırlık kararının gerekçesi (bkz. lib/progression.ts): seans kurulurken verilen kararı
@@ -205,10 +207,11 @@ export function Workout() {
     return exIds.split('|').map((exId) => {
       const cfg = routine?.ex.find((c) => c.exId === exId)
       if (!cfg) return null
-      const { last, prev } = lastTwoEntriesFor(workouts, exId, !!cfg.bw, !!cfg.timed, !!cfg.distance)
-      return prescriptionHint(nextPrescription(cfg, last, { prev, rule }).reason, rule)
+      const { settings, pastBlocks } = useStore.getState()
+      const { p, gapDays } = planFromHistory(cfg, workouts, day, { rule, isDeload: deloadDays({ block, pastBlocks, settings }) })
+      return prescriptionHint(p.reason, rule, gapDays)
     })
-  }, [routines, routineId, exIds, workouts, rule])
+  }, [routines, routineId, exIds, workouts, rule, block, day])
   /** Seansın günü planlı deload haftasında mı (bkz. lib/block.ts). */
   const deloadWeek = !!active && !!block && inDeloadWeek(block, active.d, weekStart)
 
@@ -300,7 +303,7 @@ export function Workout() {
       .map((e) => ({ name: exNameOf(byId, e.exId), lang: nameLang(byId.get(e.exId)) }))
     // Bitirmek yapılmayan setleri siler; yapı farkı bu yüzden önce hesaplanır.
     const routine = routines.find((r) => r.id === routineId)
-    const diff = routine ? diffRoutine(routine, active, deloadWeek) : null
+    const diff = routine ? diffRoutine(routine, active, deloadWeek, (id) => stepFor(byId.get(id)?.equipment, useStore.getState().settings)) : null
     const finished = finishWorkout()
     // Veri artık değerli: tarayıcıdan kalıcı depolama iste (bu tıklama kullanıcı jesti sayılır). Sonucu beklemeyiz.
     if (finished) void requestPersistOnce()
@@ -589,6 +592,7 @@ export function Workout() {
                 isBodyOnly(next),
                 isTimedName(next.name) || undefined,
                 isDistanceName(next.name) || undefined,
+                stepFor(next.equipment, useStore.getState().settings),
               )
               setSwapEntryIdx(null)
             }}

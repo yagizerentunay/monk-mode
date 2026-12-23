@@ -1,11 +1,10 @@
-import type { ProgressionRule, SetEntry, Workout, WorkoutEntry } from '../store/schema.ts'
+import type { SetEntry, Workout, WorkoutEntry } from '../store/schema.ts'
 import { exName, type Exercise } from './exercises.ts'
 import { dropSet, warmupSet } from './intensity.ts'
 import { toUnilateral } from './sets.ts'
 import { DEFAULT_DISTANCE_M, DEFAULT_DISTANCE_SEC, DEFAULT_DISTANCE_SETS } from './distance.ts'
 import { DEFAULT_TIMED_SEC } from './timed.ts'
-import { lastSetup, lastTwoEntriesFor } from './workout.ts'
-import { nextPrescription } from './progression.ts'
+import { dayString, lastSetup, planFromHistory, type PlanOptions } from './workout.ts'
 
 /** Değiştir listesinde en fazla gösterilen alternatif sayısı. */
 export const MAX_ALTERNATIVES = 30
@@ -97,6 +96,7 @@ export function toggleDistanceEntry(entry: WorkoutEntry, history: Workout[] = []
  * - Vücut ağırlığı: `opts.bw` yeni egzersizin ağırlık anlamını (ek yük / mutlak yük) belirler, `opts.bwKg`
  *   o günün vücut ağırlığıdır. Anlam değişiyorsa taşınan ağırlık 0'lanır (mutlak yük ile ek yük
  *   karışmasın); geçmiş kaydı da yalnız aynı anlamdaysa kullanılır.
+ * - `opts.inc` yeni egzersizin ağırlık adımı (kg), `opts.day` seansın günüdür (uzun ara hesabı).
  * - Süreli: `opts.timed` yeni egzersizin süreli olup olmadığını belirler (bkz. lib/timed.ts). Tür
  *   değişiyorsa tekrar hedefi saniyeye (30 sn) ya da tersine (8) döner, süreli egzersizde ısınma satırları düşer.
  * - Mesafe: `opts.distance` ise satır mesafe egzersizi olur (bkz. distanceSets): çalışma seti sayısı korunur,
@@ -108,7 +108,7 @@ export function swapEntry(
   exId: string,
   side: boolean,
   history: Workout[],
-  opts: { bw?: boolean; bwKg?: number; rule?: ProgressionRule; timed?: boolean; distance?: boolean } = {},
+  opts: PlanOptions & { bw?: boolean; bwKg?: number; timed?: boolean; distance?: boolean; inc?: number; day?: string } = {},
 ): WorkoutEntry | null {
   if (hasCompletedWork(entry)) return null
   if (opts.distance) {
@@ -126,11 +126,11 @@ export function swapEntry(
   const fallback = timed ? DEFAULT_TIMED_SEC : 8
   const reps = !!entry.timed === timed ? (work[0]?.r ?? fallback) : fallback
   const carried = !!entry.bw === bw ? (work[0]?.w ?? 0) : 0
-  const { last, prev } = lastTwoEntriesFor(history, exId, bw, timed)
-  const p = nextPrescription(
-    { exId, sets: work.length, reps, weight: carried, prog: 'double', inc: 2.5, repsMax: reps, ...(timed ? { timed } : {}) },
-    last,
-    { prev, rule: opts.rule },
+  const { p } = planFromHistory(
+    { exId, sets: work.length, reps, weight: carried, prog: 'double', inc: opts.inc ?? 2.5, repsMax: reps, ...(timed ? { timed } : {}), ...(bw ? { bw } : {}) },
+    history,
+    opts.day ?? dayString(),
+    opts,
   )
   const rebuilt: SetEntry[] = []
   const bwKg = bw ? opts.bwKg : undefined

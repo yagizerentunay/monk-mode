@@ -1,4 +1,4 @@
-import type { PastBlock, TrainingBlock, Workout } from '../store/schema.ts'
+import type { PastBlock, State, TrainingBlock, Workout } from '../store/schema.ts'
 import { weekStartOf } from './streak.ts'
 import { dayString } from './workout.ts'
 
@@ -85,6 +85,12 @@ export function withoutDeloadWeeks(
 ): Workout[] {
   if (blocks.length === 0) return workouts
   return workouts.filter((w) => !blocks.some((b) => inDeloadWeek(b, w.d, weekStart)))
+}
+
+/** Süren ve geçmiş blokların deload haftalarına düşen günleri tanır; ilerleme önerisi bu seansları atlar. */
+export function deloadDays({ block, pastBlocks, settings }: Pick<State, 'block' | 'pastBlocks' | 'settings'>): (d: string) => boolean {
+  const blocks = block ? [...pastBlocks, block] : pastBlocks
+  return (d) => blocks.some((b) => inDeloadWeek(b, d, settings.weekStart))
 }
 
 /** Yeni blok; deload varsayılan olarak son haftadır. */

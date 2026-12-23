@@ -14,6 +14,7 @@ import {
   lastSetup,
   lastTwoEntriesFor,
   partialSetCount,
+  planFromHistory,
   workoutVolume,
 } from './workout.ts'
 
@@ -55,7 +56,7 @@ describe('workout yardımcıları', () => {
 
   it('başarılı geçmişte progression ağırlığı artırır', () => {
     const history = [wk('2026-10-01', 'bench', [done(60, 5), done(60, 5), done(60, 5)])]
-    const w = buildWorkout(routine, history, Date.UTC(2026, 9, 8, 12), [], 'fast')
+    const w = buildWorkout(routine, history, Date.UTC(2026, 9, 8, 12), [], { rule: 'fast' })
     expect(w.entries[0].sets[0].w).toBe(62.5)
   })
 
@@ -112,7 +113,7 @@ describe('ısınma ve dropset', () => {
 
   it('ısınma ağırlığı progression önerisinden hesaplanır', () => {
     const history = [wk('2026-10-01', 'bench', [done(100, 5), done(100, 5)])]
-    const [e] = buildWorkout(heavy, history, Date.UTC(2026, 9, 8, 12), [], 'fast').entries
+    const [e] = buildWorkout(heavy, history, Date.UTC(2026, 9, 8, 12), [], { rule: 'fast' }).entries
     expect(e.sets[3].w).toBe(102.5)
     expect(e.sets[2].w).toBe(82.5) // 102,5 × 0,8 = 82 → 2,5 adıma yuvarlanır
   })
@@ -299,7 +300,7 @@ describe('lastTwoEntriesFor', () => {
     const at = Date.UTC(2026, 9, 8, 12)
     expect(buildWorkout(routine, one, at).entries[0].sets[0].w).toBe(60)
     expect(buildWorkout(routine, two, at).entries[0].sets[0].w).toBe(62.5)
-    expect(buildWorkout(routine, one, at, [], 'fast').entries[0].sets[0].w).toBe(62.5)
+    expect(buildWorkout(routine, one, at, [], { rule: 'fast' }).entries[0].sets[0].w).toBe(62.5)
   })
 })
 
@@ -353,5 +354,38 @@ describe('lastSetup', () => {
     ]
     expect(lastSetup(history, 'pullup', true)).toBeNull()
     expect(lastSetup(history, 'pullup', false)).toEqual({ sets: 1, w: 67, r: 8 })
+  })
+})
+
+describe('planFromHistory', () => {
+  const cfg = { exId: 'bench', sets: 3, reps: 8, repsMax: 12, weight: 60, prog: 'double' as const, inc: 2.5 }
+  const sess = (d: string, w: number, r: number, n = 3, rir = 2) => wk(d, 'bench', Array.from({ length: n }, () => ({ w, r, rir, done: true })))
+  const isDeload = (d: string) => d >= '2026-11-09' && d <= '2026-11-15'
+
+  it('deload seansını atlar: önceki iki başarılı seans artışı sağlar', () => {
+    const h = [sess('2026-11-02', 60, 12), sess('2026-11-05', 60, 12), sess('2026-11-10', 40, 12, 2, 4)]
+    expect(planFromHistory(cfg, h, '2026-11-17', { isDeload }).p).toEqual({ w: 62.5, r: 8, reason: 'increase' })
+    // Deload bilgisi yoksa hafif seans planı aşağı çeker.
+    expect(planFromHistory(cfg, h, '2026-11-17').p.w).toBe(40)
+  })
+
+  it('deload haftasının içinde yük artmaz; yalnız deload seansı varsa o kullanılır', () => {
+    const h = [sess('2026-11-02', 60, 12), sess('2026-11-05', 60, 12)]
+    expect(planFromHistory(cfg, h, '2026-11-10', { isDeload }).p).toEqual({ w: 60, r: 12, reason: 'deload-hold' })
+    expect(planFromHistory(cfg, [sess('2026-11-10', 40, 10, 3)], '2026-11-17', { isDeload }).p.w).toBe(40)
+  })
+
+  it('ara, atlanan deload seansından da sayılır', () => {
+    const h = [sess('2026-11-05', 60, 12), sess('2026-11-15', 60, 12, 2)]
+    expect(planFromHistory(cfg, h, '2026-11-20', { isDeload })).toMatchObject({ gapDays: 5, p: { reason: 'confirm' } })
+  })
+
+  it('uzun ara sonrası düşürür, sonra ara öncesi yüke döner', () => {
+    const h = [sess('2026-09-01', 60, 12), sess('2026-09-03', 60, 12)]
+    expect(planFromHistory(cfg, h, '2026-11-02')).toEqual({ gapDays: 60, p: { w: 47.5, r: 8, reason: 'break-cut' } })
+    h.push(sess('2026-11-02', 47.5, 8))
+    expect(planFromHistory(cfg, h, '2026-11-05').p).toEqual({ w: 55, r: 8, reason: 'break-return' })
+    h.push(sess('2026-11-05', 55, 8), sess('2026-11-08', 57.5, 8), sess('2026-11-11', 60, 8))
+    expect(planFromHistory(cfg, h, '2026-11-14').p).toEqual({ w: 60, r: 9, reason: 'add-rep' })
   })
 })

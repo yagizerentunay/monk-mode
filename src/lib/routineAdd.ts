@@ -7,9 +7,9 @@ import { DEFAULT_TIMED_SEC } from './timed.ts'
  * Rutine yeni eklenen egzersizin varsayılan planı: çift ilerleme, ısınma/drop/süperset yok; tek taraflılık
  * ve vücut ağırlığı egzersiz adı/ekipmanından önerilir; plank/izometrik gibi adlar süreli (hedef 30 sn) gelir.
  * Rutin düzenleyici ve "Rutine ekle" önerisi aynı
- * varsayılanı kullanır; değişirse ikisi birlikte değişir.
+ * varsayılanı kullanır; değişirse ikisi birlikte değişir. `inc` ekipmanın ağırlık adımıdır (kg, bkz. lib/loadStep.ts).
  */
-export function defaultExCfg(ex: Pick<Exercise, 'id' | 'name' | 'equipment'>): ExCfg {
+export function defaultExCfg(ex: Pick<Exercise, 'id' | 'name' | 'equipment'>, inc = 2.5): ExCfg {
   // Koşu, bisiklet, kürek gibi adlar mesafe egzersizi gelir: tek set, 5 km / 30 dk hedef, ilerleme kapalı.
   if (isDistanceName(ex.name)) {
     return {
@@ -32,7 +32,7 @@ export function defaultExCfg(ex: Pick<Exercise, 'id' | 'name' | 'equipment'>): E
     reps: timed ? DEFAULT_TIMED_SEC : 8,
     weight: 0,
     prog: 'double',
-    inc: timed ? 0 : 2.5,
+    inc: timed ? 0 : inc,
     repsMax: timed ? DEFAULT_TIMED_SEC : 12,
     side: isUnilateralName(ex.name),
     ...(timed ? { timed: true } : {}),
@@ -52,9 +52,10 @@ export function routineHas(routine: Pick<Routine, 'ex'>, exId: string): boolean 
 export function addToRoutine(
   routine: Routine,
   ex: Pick<Exercise, 'id' | 'name' | 'equipment'>,
+  inc?: number,
 ): Routine | null {
   if (routineHas(routine, ex.id)) return null
-  return { ...routine, ex: [...routine.ex, defaultExCfg(ex)] }
+  return { ...routine, ex: [...routine.ex, defaultExCfg(ex, inc)] }
 }
 
 /** Kimliğiyle bulunan rutine ekler; rutin yoksa ya da egzersiz zaten ekliyse null (kaydedilecek bir şey yok). */
@@ -62,7 +63,8 @@ export function addToRoutineById(
   routines: Routine[],
   routineId: string,
   ex: Pick<Exercise, 'id' | 'name' | 'equipment'>,
+  inc?: number,
 ): Routine | null {
   const routine = routines.find((r) => r.id === routineId)
-  return routine ? addToRoutine(routine, ex) : null
+  return routine ? addToRoutine(routine, ex, inc) : null
 }
