@@ -52,6 +52,8 @@ test('ana sayfa rutinin genelde ne kadar sürdüğünü gösterir, az geçmişte
 
 test('set tamamlanınca tahmini 1RM rekoru kırıldıysa bildirim çıkar', async ({ page }) => {
   await start(page, state([session(0, 6, sets(40))]))
+  // Bildirim adı o anki kütüphaneden alır; kütüphane yüklenmeden tıklanırsa egzersizin kimliği yazardı.
+  await expect(page.getByText('Halterle Bench Press')).toBeVisible()
   await page.getByRole('button', { name: 'Seti tamamla' }).first().click()
   await expect(page.getByRole('status')).toContainText('Yeni rekor: Halterle Bench Press · tahmini 1RM 70 kg')
 })
