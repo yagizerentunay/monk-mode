@@ -200,3 +200,66 @@ describe('asistli hareket: yalnız tekrar artar', () => {
     expect(prescriptionHint('assist-rep')).toMatch(/asist aynı kalır/)
   })
 })
+
+describe('uzun ara ve deload haftası', () => {
+  const c = cfg({ prog: 'double', reps: 8, repsMax: 12 })
+  const ok = (w: number, r = 12, rir: number | undefined = 2): WorkoutEntry =>
+    entry(...Array.from({ length: 3 }, () => ({ w, r, done: true, rir })))
+  const after = (gapDays: number, w = 60, over: Partial<ExCfg> = {}) => prescribe({ ...c, ...over }, ok(w), { prev: ok(w), gapDays })
+
+  it('13 güne kadar artırır, 14. günden sonra ağırlığı ve tekrarı korur', () => {
+    expect(after(13)).toEqual({ w: 62.5, r: 8, reason: 'increase' })
+    expect(after(14)).toEqual({ w: 60, r: 12, reason: 'break-hold' })
+    expect(after(27).reason).toBe('break-hold')
+  })
+
+  it('28 günden sonra %10, 56 günden sonra %20 düşürür; adımın katlarında kalır', () => {
+    expect(after(28)).toEqual({ w: 55, r: 8, reason: 'break-cut' })
+    expect(after(56)).toEqual({ w: 47.5, r: 8, reason: 'break-cut' })
+    expect(after(28, 14, { inc: 2 }).w).toBe(12)
+  })
+
+  it('tek adım yükün beşte birinden büyükse düşürmez, yalnız tekrar başa döner', () => {
+    expect(after(28, 4, { inc: 2 })).toEqual({ w: 4, r: 8, reason: 'break-hold' })
+    expect(after(28, 0)).toEqual({ w: 0, r: 8, reason: 'break-hold' })
+  })
+
+  it('hızlı kuralda da geçerlidir; ilerleme kapalıysa plan kalır', () => {
+    expect(prescribe(c, ok(60), { rule: 'fast', gapDays: 30 }).reason).toBe('break-cut')
+    expect(after(30, 60, { prog: 'off' }).reason).toBe('plan')
+  })
+
+  it('ek yük, asist ve süre kendiliğinden düşmez', () => {
+    const bw = (w: number): WorkoutEntry => ({ ...ok(w), bw: true, bwKg: 67 })
+    expect(prescribe({ ...c, bw: true }, bw(10), { gapDays: 30 })).toEqual({ w: 10, r: 8, reason: 'break-hold' })
+    expect(prescribe({ ...c, bw: true }, bw(-20), { gapDays: 30 })).toEqual({ w: -20, r: 8, reason: 'break-hold' })
+    const hold: WorkoutEntry = { ...ok(0, 60), timed: true }
+    expect(prescribe(cfg({ prog: 'double', timed: true, reps: 30, repsMax: 60 }), hold, { gapDays: 30 })).toEqual({ w: 0, r: 30, reason: 'break-hold' })
+  })
+
+  it('dönüşte her iyi seans kalan farkın yarısını kapatır ve eski yükü aşmaz', () => {
+    const back = (w: number, r = 8, rir: number | undefined = 2) => prescribe(c, ok(w, r, rir), { returnTo: 60 })
+    expect(back(47.5)).toEqual({ w: 55, r: 8, reason: 'break-return' })
+    expect(back(55)).toEqual({ w: 57.5, r: 8, reason: 'break-return' })
+    expect(back(59)).toEqual({ w: 60, r: 8, reason: 'break-return' })
+    expect(back(60).reason).toBe('add-rep')
+  })
+
+  it('zorlanılan ya da RIR girilmemiş seans dönüşü hızlandırmaz', () => {
+    expect(prescribe(c, ok(50, 8, 0), { returnTo: 60 }).reason).toBe('add-rep')
+    expect(prescribe(c, entry(set(50, 8), set(50, 8), set(50, 8)), { returnTo: 60 }).reason).toBe('add-rep')
+    expect(prescribe(c, entry(set(50, 8), set(50, 8), set(50, 8)), { returnTo: 60, rule: 'fast' }).reason).toBe('break-return')
+  })
+
+  it('deload haftasında yük ve tekrar artmaz', () => {
+    expect(prescribe(c, ok(60), { prev: ok(60), deload: true })).toEqual({ w: 60, r: 12, reason: 'deload-hold' })
+    expect(prescribe(c, ok(60, 9), { deload: true })).toEqual({ w: 60, r: 9, reason: 'deload-hold' })
+  })
+
+  it('gerekçeler görünür; deload kendi satırını gösterdiği için ayrıca yazmaz', () => {
+    expect(prescriptionHint('break-cut', undefined, 30)).toContain('30 gün ara verdin')
+    expect(prescriptionHint('break-hold', undefined, 15)).toContain('15 gündür')
+    expect(prescriptionHint('break-return')).toBeTruthy()
+    expect(prescriptionHint('deload-hold')).toBeNull()
+  })
+})

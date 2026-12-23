@@ -144,8 +144,8 @@ export function deloadRirText(): string {
 
 /**
  * Deload haftasında önerilen çalışma seti sayısı: setlerin en az yarısı kalır (en çok %50 azalma, yukarı
- * yuvarlanır), en az 1. Ağırlık değişmez: ilerleme kuralı bir sonraki seansı son seansın yükünden kurar,
- * ağırlığı düşürmek deload sonrası planı da düşürürdü; eksik set ise ilerlemeyi yalnız bir seans bekletir.
+ * yuvarlanır), en az 1. Ağırlık değişmez. İlerleme kuralı deload seanslarını atlar (bkz. lib/workout.ts
+ * planFromHistory): az set ya da hafif yük sonraki planı etkilemez.
  */
 export function deloadSetCount(sets: number): number {
   if (sets <= 0) return 0

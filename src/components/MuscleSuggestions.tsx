@@ -4,6 +4,7 @@ import { exName, nameLang, type Exercise } from '../lib/exercises.ts'
 import { equipmentLabel } from '../lib/labels.ts'
 import { suggestExercises, type Suggestion } from '../lib/muscleSuggest.ts'
 import { MUSCLE_LABEL, type MuscleId } from '../lib/muscles.ts'
+import { stepFor } from '../lib/loadStep.ts'
 import { addToRoutineById, routineHas } from '../lib/routineAdd.ts'
 import { useExercises } from '../lib/useExercises.ts'
 import type { Routine } from '../store/schema.ts'
@@ -111,7 +112,7 @@ export function MuscleSuggestions({ muscle }: { muscle: MuscleId }) {
   const suggestions = useMemo(() => suggestExercises(muscle, list, workouts), [muscle, list, workouts])
 
   const add = (routineId: string, ex: Exercise) => {
-    const next = addToRoutineById(routines, routineId, ex)
+    const next = addToRoutineById(routines, routineId, ex, stepFor(ex.equipment, useStore.getState().settings))
     if (!next) return
     saveRoutine(next)
     setOpenId(null)

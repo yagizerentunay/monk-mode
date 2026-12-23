@@ -1,10 +1,10 @@
 import { t } from '../i18n/index.ts'
-import type { BodyweightEntry, ProgressionRule, Routine, SetEntry, Workout, WorkoutEntry } from '../store/schema.ts'
+import type { BodyweightEntry, ExCfg, ProgressionRule, Routine, SetEntry, Workout, WorkoutEntry } from '../store/schema.ts'
 import { countsForPace, paceSecPerKm, setMeters } from './distance.ts'
 import { dropChain, warmupSets } from './intensity.ts'
 import { bodyweightOn, comparableLast, effectiveLoad } from './load.ts'
 import { estimate1RM } from './onerm.ts'
-import { nextPrescription } from './progression.ts'
+import { BREAK_CUT_DAYS, nextPrescription, type Prescription } from './progression.ts'
 import { setReps, toUnilateral } from './sets.ts'
 
 /** Yerel takvim günü, YYYY-MM-DD. */
@@ -36,7 +36,8 @@ export function lastEntryFor(workouts: Workout[], exId: string): WorkoutEntry | 
  * Egzersizin son iki karşılaştırılabilir kaydı. `last`, `lastEntryFor` ile aynıdır ve `comparableLast`
  * gibi yalnız aynı ağırlık anlamındaysa (`bw`) ve aynı türdeyse (`timed`: saniye mi tekrar mı) döner;
  * `prev` bir önceki kayıttır ve farklı anlamdaysa yoktur (ek yükle girilmiş ile mutlak yükle girilmiş
- * seans onay sayılmaz). Mesafe kaydı (`distance`) yalnız mesafe kaydıyla eşleşir.
+ * seans onay sayılmaz). Mesafe kaydı (`distance`) yalnız mesafe kaydıyla eşleşir. `isDeload` verilirse o
+ * günlerin seansları atlanır.
  */
 export function lastTwoEntriesFor(
   workouts: Workout[],
@@ -44,14 +45,62 @@ export function lastTwoEntriesFor(
   bw: boolean,
   timed = false,
   distance = false,
+  isDeload?: DeloadDay,
 ): { last?: WorkoutEntry; prev?: WorkoutEntry } {
   const found: WorkoutEntry[] = []
   for (let i = workouts.length - 1; i >= 0 && found.length < 2; i--) {
+    if (isDeload?.(workouts[i].d)) continue
     const entry = workouts[i].entries.find((e) => e.exId === exId)
     if (entry && workSets(entry.sets).length > 0) found.push(entry)
   }
   const last = comparableLast(found[0], bw, timed, distance)
   return { last, prev: last ? comparableLast(found[1], bw, timed, distance) : undefined }
+}
+
+/** Günün (YYYY-MM-DD) planlı deload haftasında olup olmadığı (bkz. lib/block.ts deloadDays). */
+export type DeloadDay = (d: string) => boolean
+
+export interface PlanOptions {
+  rule?: ProgressionRule
+  isDeload?: DeloadDay
+}
+
+/** İki yerel gün arasındaki takvim günü; UTC'den hesaplanır, yaz saati kaydırmaz. */
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+}
+
+/** Ara sonrası dönüşün aranacağı en çok seans sayısı; sonrasında normal ilerleme sürer. */
+const RETURN_SESSIONS = 6
+
+/**
+ * Egzersizin `day` günündeki önerisi: geçmişi bulur ve ilerleme kuralına (lib/progression.ts) verir.
+ * Planlı deload seansları bilerek hafiftir; ilerleme onları atlayıp öncesinden sürer (yalnız deload seansı
+ * varsa o kullanılır). Ara ise deload dahil en son seanstan sayılır.
+ */
+export function planFromHistory(
+  cfg: ExCfg,
+  history: Workout[],
+  day: string,
+  { rule, isDeload }: PlanOptions = {},
+): { p: Prescription; gapDays: number } {
+  const distance = !!cfg.distance
+  const bw = !distance && !!cfg.bw
+  const timed = !distance && !!cfg.timed
+  const regular = lastTwoEntriesFor(history, cfg.exId, bw, timed, distance, isDeload)
+  const { last, prev } = regular.last ? regular : lastTwoEntriesFor(history, cfg.exId, bw, timed, distance)
+
+  const recent: { d: string; entry: WorkoutEntry }[] = []
+  for (let i = history.length - 1; i >= 0 && recent.length <= RETURN_SESSIONS; i--) {
+    const entry = history[i].entries.find((e) => e.exId === cfg.exId)
+    if (entry && workSets(entry.sets).length > 0) recent.push({ d: history[i].d, entry })
+  }
+  const gapDays = recent.length > 0 ? daysBetween(recent[0].d, day) : 0
+  const back = recent.findIndex((s, i) => i > 0 && daysBetween(s.d, recent[i - 1].d) >= BREAK_CUT_DAYS)
+  const before = back > 0 ? comparableLast(recent[back].entry, bw, timed, distance) : undefined
+  const returnTo = before ? Math.max(...workSets(before.sets).map((s) => s.w)) : undefined
+
+  return { p: nextPrescription(cfg, last, { prev, rule, gapDays, returnTo, deload: isDeload?.(day) }), gapDays }
 }
 
 /**
@@ -64,7 +113,7 @@ export function buildWorkout(
   history: Workout[],
   now: number,
   bodyweight: readonly BodyweightEntry[] = [],
-  rule?: ProgressionRule,
+  options: PlanOptions = {},
 ): Workout {
   const d = dayString(new Date(now))
   return {
@@ -78,8 +127,7 @@ export function buildWorkout(
       const distance = !!cfg.distance
       const bw = !distance && !!cfg.bw
       const timed = !distance && !!cfg.timed
-      const { last, prev } = lastTwoEntriesFor(history, cfg.exId, bw, timed, distance)
-      const p = nextPrescription(cfg, last, { prev, rule })
+      const { p } = planFromHistory(cfg, history, d, options)
       const work: SetEntry[] = Array.from({ length: cfg.sets }, () =>
         distance ? { w: 0, r: p.r, m: p.m ?? 0, done: false } : { w: p.w, r: p.r, done: false },
       )

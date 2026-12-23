@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.ts'
 import { useMemo, useState } from 'react'
 import { draftForDate } from '../lib/backdate.ts'
+import { deloadDays } from '../lib/block.ts'
 import { formatDayTitle, MONTH_NAMES, monthGrid, parseDay, shiftMonth, weekdayOrder } from '../lib/calendar.ts'
 import { DAY_SHORT } from '../lib/dates.ts'
 import { planFor, type DayPlan } from '../lib/program.ts'
@@ -249,12 +250,17 @@ interface RecordProps {
   onCancel: () => void
 }
 
+/** Öneri ayarları; taslak bir kez kurulduğu için abone olmadan okunur. */
+function planOptions() {
+  const s = useStore.getState()
+  return { rule: s.settings.progressionRule, isDeload: deloadDays(s) }
+}
+
 /** Rutinden o güne ait taslağı kurar; tüm setler "yapıldı" gelir, kullanıcı gerçek değerleri düzeltir. */
 function RecordView({ date, routine, workouts, onSave, onCancel }: RecordProps) {
   const bodyweight = useStore((s) => s.bodyweight)
-  const progressionRule = useStore((s) => s.settings.progressionRule)
   // Taslak yalnız rutin/tarih değişince kurulur; düzenleyici kendi taslağını tutar.
-  const draft = useMemo(() => (routine ? draftForDate(routine, workouts, date, bodyweight, progressionRule) : null), [routine, date]) // eslint-disable-line react-hooks/exhaustive-deps
+  const draft = useMemo(() => (routine ? draftForDate(routine, workouts, date, bodyweight, planOptions()) : null), [routine, date]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!draft) return <p className="sub">{t('calendar.routineMissing')}</p>
   return (
     <>

@@ -1,7 +1,7 @@
-import type { BodyweightEntry, ProgressionRule, Routine, Workout } from '../store/schema.ts'
+import type { BodyweightEntry, Routine, Workout } from '../store/schema.ts'
 import { parseDay } from './calendar.ts'
 import { deriveSet } from './sets.ts'
-import { buildWorkout } from './workout.ts'
+import { buildWorkout, type PlanOptions } from './workout.ts'
 
 /** O günün öğlesi (yerel 12:00), epoch ms; geçmişe girilen antrenmanın başlangıç zamanı olur. */
 export function noonOf(date: string): number {
@@ -20,10 +20,10 @@ export function draftForDate(
   workouts: readonly Workout[],
   date: string,
   bodyweight: readonly BodyweightEntry[] = [],
-  rule?: ProgressionRule,
+  options: PlanOptions = {},
 ): Workout {
   const before = workouts.filter((w) => w.d < date)
-  const draft = buildWorkout(routine, before, noonOf(date), bodyweight, rule)
+  const draft = buildWorkout(routine, before, noonOf(date), bodyweight, options)
   return {
     ...draft,
     d: date,
